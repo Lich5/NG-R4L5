@@ -107,9 +107,11 @@ gh workflow run ruby4-bundled-gems-suite.yml --repo $R --ref main \
   -f publish=true -f lich5-commit=$LICH5 -f accepted-candidate-tag=$ACCEPTED
 ```
 
-Omit `-f accepted-candidate-tag=...` for a full build. Leave every other input at its
-default: `platform` is `x64-mingw-ucrt`, and `version-overrides` is diagnostic and always
-unpromotable.
+Omit `-f accepted-candidate-tag=...` for a full build. A full build is required whenever
+`config/target-ruby.json`'s `ruby_installer_version` differs from the accepted candidate's,
+for example the first build for 4.0.10-1: reuse refuses a RubyInstaller change and the run
+stops before building. Leave every other input at its default: `platform` is
+`x64-mingw-ucrt`, and `version-overrides` is diagnostic and always unpromotable.
 
 - **Record:** the factory run id, and the candidate tag
   `R4L5-gem-bundle-x64-mingw-ucrt-candidate-<run id>-<attempt>`. The step summary's
