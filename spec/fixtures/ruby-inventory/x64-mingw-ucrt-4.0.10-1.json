@@ -1,5 +1,5 @@
 {
-  "ruby_version": "4.0.9",
+  "ruby_version": "4.0.10",
   "ruby_abi": "4.0",
   "platform": "x64-mingw-ucrt",
   "gems": {
@@ -129,7 +129,7 @@
       }
     },
     "json": {
-      "version": "2.18.0",
+      "version": "2.18.3",
       "dependencies": {}
     },
     "logger": {

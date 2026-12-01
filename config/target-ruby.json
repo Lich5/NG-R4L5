@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "ruby_installer_version": "4.0.9-1",
+  "ruby_installer_version": "4.0.10-1",
   "platform": "x64-mingw-ucrt",
   "ruby_abi": "4.0",
   "gtk_version": "4.3.9",

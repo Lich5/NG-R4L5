@@ -21,8 +21,9 @@ older 4.0.x patches with "installed RubyInstaller gem openssl does not satisfy i
 `config/ruby-floor-baseline.json` holds one entry per platform: the baseline RubyInstaller version, the
 SHA-256 of its `.7z` archive as published on the GitHub release asset, and its gems. Today both
 `x64-mingw-ucrt` and `aarch64-mingw-ucrt` are RubyInstaller **4.0.0-1** (`REQUIRED_RUBY = '4.0'`), and
-both ship the same 85 gems. The floors that differ from the 4.0.9-1 capture for gems Lich declares are
-openssl 4.0.0, resolv 0.7.0 and zlib 3.2.2.
+both ship the same 85 gems. The floors that differ from the 4.0.10-1 capture for gems Lich declares are
+json 2.18.0, openssl 4.0.0, resolv 0.7.0 and zlib 3.2.2. (Against the earlier 4.0.9-1 capture, json
+matched: Ruby 4.0.10 moved its default json from 2.18.0 to 2.18.3.)
 
 The entry is derived from the official archive, never written by hand:
 

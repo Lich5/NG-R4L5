@@ -7,9 +7,10 @@ require 'ruby4lich5/contract_planner'
 require 'ruby4lich5/resolution_lock'
 require 'ruby4lich5/curated_gem_registry'
 require 'ruby4lich5/ruby_inventory'
+require_relative '../support/target_ruby'
 
 RSpec.describe Ruby4Lich5::RuntimeContract do
-  let(:inventory) { { 'ruby_version' => '4.0.9', 'ruby_abi' => '4.0', 'platform' => 'x64-mingw-ucrt', 'gems' => { 'json' => { 'version' => '3.2.0', 'dependencies' => {} } } } }
+  let(:inventory) { { 'ruby_version' => TargetRuby::VERSION, 'ruby_abi' => '4.0', 'platform' => 'x64-mingw-ucrt', 'gems' => { 'json' => { 'version' => '3.2.0', 'dependencies' => {} } } } }
   let(:registry) { instance_double(Ruby4Lich5::CuratedGemRegistry, bundle_default_roots: %w[gtk3 redis]) }
   let(:lockfile) do
     <<~LOCK
@@ -170,7 +171,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   it 'rejects old runtime schemas and malformed semantic digests at the lock boundary' do
     input = contract
     [{ 'schema' => 1 }, { 'windows_contract_sha256' => 'invalid' }, { 'windows_contract_sha256' => nil }].each do |bad|
-      expect { described_class.validate!(input.data.merge(bad), ruby_installer_version: '4.0.9-1') }
+      expect { described_class.validate!(input.data.merge(bad), ruby_installer_version: TargetRuby::INSTALLER) }
         .to raise_error(described_class::Error, /invalid runtime contract/)
     end
   end
@@ -304,7 +305,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   it 'persists immutable contract metadata through the existing resolution lock' do
     result = contract
     closure = Ruby4Lich5::ContractPlanner.plan(result, classifier: classifier, upstream: upstream)
-    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: '4.0.9-1', platform: 'x64-mingw-ucrt', requested_roots: result.roots, closure: closure,
+    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: TargetRuby::INSTALLER, platform: 'x64-mingw-ucrt', requested_roots: result.roots, closure: closure,
                                           registry_commit_sha: 'a' * 40, registry_content_digest: "sha256:#{'b' * 64}", contract: result.data)
     restored = Ruby4Lich5::ResolutionLock.from_h(JSON.parse(JSON.generate(lock.to_h)))
     expect(restored.to_h).to eq(lock.to_h)
@@ -314,11 +315,11 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
 
   it 'refuses publication when an override flag is dishonestly marked promotable' do
     data = contract(overrides: { 'redis-client' => '0.30.2' }).data.merge('promotable' => true)
-    expect { described_class.validate!(data, ruby_installer_version: '4.0.9-1') }.to raise_error(described_class::Error, /unpromotable/)
+    expect { described_class.validate!(data, ruby_installer_version: TargetRuby::INSTALLER) }.to raise_error(described_class::Error, /unpromotable/)
   end
 
   it 'rejects legacy diagnostic locks at the production boundary' do
-    lock = double('uncontracted lock', contract: nil, ruby_installer_version: '4.0.9-1', closure: [])
+    lock = double('uncontracted lock', contract: nil, ruby_installer_version: TargetRuby::INSTALLER, closure: [])
     expect { described_class.require_promotable!(lock) }.to raise_error(described_class::Error, /invalid runtime contract/)
   end
 
@@ -348,7 +349,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
     expect(expected_digest).not_to eq(reader.windows_contract_digest(inventory, build_roles: input.data.fetch('build_roles')))
     tampered = Marshal.load(Marshal.dump(closure))
     tampered.find { |entry| entry[:name] == 'red-colors' }[:version] = '0.6.0'
-    expect { described_class.validate!(input.data, ruby_installer_version: '4.0.9-1', closure: tampered) }.to raise_error(described_class::Error, /version mismatch for red-colors/)
+    expect { described_class.validate!(input.data, ruby_installer_version: TargetRuby::INSTALLER, closure: tampered) }.to raise_error(described_class::Error, /version mismatch for red-colors/)
   end
 
   it 'rejects new GTK-only runtime dependencies absent from the selected lock' do
@@ -359,7 +360,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   it 'wraps malformed contract metadata for direct lock construction and the manifest CLI' do
     input = contract
     closure = Ruby4Lich5::ContractPlanner.plan(input, classifier: classifier, upstream: upstream)
-    args = { ruby_installer_version: '4.0.9-1', platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
+    args = { ruby_installer_version: TargetRuby::INSTALLER, platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
              registry_commit_sha: 'a' * 40, registry_content_digest: "sha256:#{'b' * 64}" }
     expect { Ruby4Lich5::ResolutionLock.new(**args, contract: { 'schema' => 99 }) }.to raise_error(Ruby4Lich5::ResolutionLock::ValidationError, /invalid runtime contract/)
     lock = Ruby4Lich5::ResolutionLock.new(**args, contract: input.data).to_h
@@ -378,7 +379,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   it 'refuses through the manifest CLI to publish floors other than the reviewed baseline' do
     input = contract
     closure = Ruby4Lich5::ContractPlanner.plan(input, classifier: classifier, upstream: upstream)
-    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: '4.0.9-1', platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
+    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: TargetRuby::INSTALLER, platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
                                           registry_commit_sha: 'a' * 40, registry_content_digest: "sha256:#{'b' * 64}", contract: input.data)
     path = File.join(@source, 'lock.json')
     File.write(path, JSON.generate(lock.to_h))
@@ -405,7 +406,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
     closure = Ruby4Lich5::ContractPlanner.plan(input, classifier: classifier, upstream: upstream)
     [{ 'ruby_inventory' => [] }, { 'locked_packages' => { 'redis' => nil } }, { 'build_roles' => [] }].each do |bad|
       expect do
-        Ruby4Lich5::ResolutionLock.new(ruby_installer_version: '4.0.9-1', platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
+        Ruby4Lich5::ResolutionLock.new(ruby_installer_version: TargetRuby::INSTALLER, platform: 'x64-mingw-ucrt', requested_roots: input.roots, closure: closure,
                                        registry_commit_sha: 'a' * 40, registry_content_digest: "sha256:#{'b' * 64}", contract: input.data.merge(bad))
       end.to raise_error(Ruby4Lich5::ResolutionLock::ValidationError, /invalid runtime contract/)
     end

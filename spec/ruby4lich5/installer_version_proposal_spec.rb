@@ -5,6 +5,7 @@ require 'json'
 require 'open3'
 require 'yaml'
 require_relative '../../vendor/lich5/runtime_gem_contract'
+require_relative '../support/target_ruby'
 
 RSpec.describe 'Installer version proposal provenance' do
   let(:root) { File.expand_path('../..', __dir__) }
@@ -15,7 +16,7 @@ RSpec.describe 'Installer version proposal provenance' do
   let(:manifest) { { 'schema' => 1, 'targets' => [{ 'platform' => 'x64-mingw-ucrt', 'ruby_abi' => '4.0', 'contract' => contract, 'units' => [{ 'id' => 'runtime' }] }] } }
   let(:provenance) do
     { 'installer_version' => '040.003.005', 'installer_source_sha' => 'b' * 40,
-      'ruby_installer_version' => '4.0.9-1', 'installer_sha256' => 'c' * 64,
+      'ruby_installer_version' => TargetRuby::INSTALLER, 'installer_sha256' => 'c' * 64,
       'runtime_contract_sha256' => Lich::RuntimeGemContract.digest(contract),
       'recovery_manifest_sha256' => Digest::SHA256.hexdigest(JSON.generate(manifest)) }
   end
