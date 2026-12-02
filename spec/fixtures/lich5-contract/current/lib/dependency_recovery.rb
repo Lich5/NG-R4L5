@@ -8,10 +8,13 @@ require 'openssl'
 require 'rbconfig'
 require 'rubygems/installer'
 require 'securerandom'
+require 'stringio'
 require 'tempfile'
+require 'time'
 require 'timeout'
 require 'tmpdir'
 require 'uri'
+require 'zlib'
 require_relative 'recovery_unit_policy'
 
 module Lich
@@ -33,6 +36,13 @@ module Lich
     MANIFEST_TIMEOUT_SECONDS = 30
     DOWNLOAD_TIMEOUT_SECONDS = 300
     MAX_MANIFEST_BYTES = 5 * 1024 * 1024
+    # One retry gets a newly signed release-asset redirect, which clears a
+    # one-off CDN failure such as "618 jwt:expired".
+    MANIFEST_FETCH_ATTEMPTS = 2
+    MANIFEST_RETRY_DELAY_SECONDS = 1
+    # Last manifest a startup accepted, kept beside Lich's data (see
+    # GemCheck.manifest_cache_path and #save_accepted_manifest).
+    MANIFEST_CACHE_FILENAME = 'r4l5-gem-manifest.cache.json'
     NATIVE_LOAD_TIMEOUT_SECONDS = 60
     PARENT_EXIT_TIMEOUT_SECONDS = 120
     SHA256_PATTERN = /\Asha256:[0-9a-f]{64}\z/
@@ -50,10 +60,21 @@ module Lich
     # A validated, manifest-derived set of units. Planning intentionally
     # fetches no gem artifacts, so callers can obtain user consent before an
     # installation changes the runtime.
-    Plan = Struct.new(:units, :error, :target, :error_kind, keyword_init: true) do
+    # +source+ is :live for a freshly fetched manifest, whose raw
+    # +manifest_bytes+ #save_accepted_manifest can save once startup accepts
+    # it, or :cached when the fetch failed and the saved copy was used;
+    # +fetched_at+ is when that copy was fetched and +acquisition_error+ is
+    # why this fetch failed.
+    Plan = Struct.new(:units, :error, :target, :error_kind, :source, :fetched_at, :acquisition_error, :manifest_bytes,
+                      keyword_init: true) do
       # @return [Boolean] whether the requested units are approved and valid
       def success?
         error.nil?
+      end
+
+      # @return [Boolean] whether this plan came from the cached manifest
+      def cached?
+        source == :cached
       end
     end
 
@@ -67,6 +88,21 @@ module Lich
     # Ruby ABI and platform (for example native ARM64 Windows Ruby while only
     # x64 is published). This is a coverage gap, not a corrupt manifest.
     class UnsupportedRuntimeError < Error; end
+
+    # A response body that ended early: shorter than its Content-Length, or
+    # empty. Net::HTTP returns such a body without raising.
+    class IncompleteTransferError < IOError; end
+
+    # A manifest response in a Content-Encoding #fetch cannot decode. The
+    # request asks for identity, so this is the server's doing, not the
+    # policy's: like a failed transfer, it says nothing about the manifest.
+    class UnsupportedEncodingError < IOError; end
+
+    # Network and transfer failures: the policy could not be fetched, which
+    # says nothing about whether it, or the installed gems, are valid. Zlib
+    # errors come from a damaged or cut-short compressed body.
+    ACQUISITION_ERRORS = [OpenURI::HTTPError, SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError,
+                          Net::ProtocolError, Net::HTTPBadResponse, Zlib::Error].freeze
 
     # Gem home subdirectories Gem::Installer#install writes into for a gem
     # without executables (see #verify_gem_home_writable!).
@@ -139,12 +175,21 @@ module Lich
     # @param relaunch [Boolean] whether a deferred replacement relaunches Lich
     #   with its original arguments; GemCheck passes false for a one-shot
     #   command (see GemCheck.relaunch_after_repair?)
+    # @param manifest_cache_path [String, nil] where #policy_plan reads the
+    #   saved manifest during an outage and #save_accepted_manifest writes it;
+    #   nil (the default) disables both, so every plan uses a live fetch. Only
+    #   GemCheck's startup check passes a path.
+    # @param sleeper [#call] called with the retry pause in seconds (Numeric)
+    #   before the second manifest fetch; a test seam
     def initialize(manifest_url: ENV.fetch('LICH_GEM_MANIFEST_URL', DEFAULT_MANIFEST_URL),
                    gem_home: Gem.dir, temp_dir: (defined?(TEMP_DIR) ? TEMP_DIR : Dir.tmpdir),
                    http_get: nil, install_gem: nil, extract_zip: nil,
                    helper_launcher: nil, lich_version: (defined?(LICH_VERSION) ? LICH_VERSION : nil),
-                   windows_process_api: WindowsProcessApi, relaunch: true)
+                   windows_process_api: WindowsProcessApi, relaunch: true, manifest_cache_path: nil,
+                   sleeper: ->(seconds) { sleep(seconds) })
       @windows_process_api = windows_process_api
+      @manifest_cache_path = manifest_cache_path
+      @sleeper = sleeper
       @relaunch = relaunch
       @lich_version = lich_version
       @manifest_url = manifest_url
@@ -174,27 +219,42 @@ module Lich
 
     # The complete applicable target is checked before choosing required roots.
     # RubyInstaller-provided roots need no artifact, and are checked separately.
+    #
+    # With a +manifest_cache_path+, when the fetch fails for network reasons
+    # only, the plan is built from the saved copy instead (Plan#cached?), with
+    # the same validation. A missing, corrupt or mismatched copy (another
+    # manifest URL or Lich version) leaves the acquisition error. Invalid
+    # policy never falls back. Nothing is saved here: the caller saves a live
+    # plan's manifest with #save_accepted_manifest once startup accepts it.
+    #
+    # @param gem_names [Array<String>] required startup gem names
+    # @return [Plan]
     def policy_plan(gem_names)
-      manifest = load_manifest
-      target = target_for(manifest)
-      raise Error, 'accepted policy has no recovery units' if target.fetch('units').empty?
-      target.fetch('units').each { |unit| validate_unit!(unit) }
-      ids = target.fetch('units').map { |unit| unit.fetch('id') }
-      raise Error, 'accepted policy has duplicate unit IDs' unless ids.uniq.length == ids.length
-      target.fetch('units').each do |unit|
-        unless unit.fetch('members').sort == unit.fetch('packages').map { |package| package.fetch('name') }.sort
-          raise Error, "unit #{unit.fetch('id')} members disagree with packages"
-        end
-      end
-      effective = target.merge('units' => RecoveryUnitPolicy.select(target, @lich_version))
-      requested = Array(gem_names).select { |name| effective.fetch('units').any? { |unit| unit_members(unit).include?(name) } }
-      Plan.new(units: units_for(manifest, requested), target: effective)
-    rescue OpenURI::HTTPError, SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError, Net::HTTPBadResponse => e
-      Plan.new(units: [], error: "#{e.class}: #{e.message}", error_kind: :acquisition)
+      manifest, bytes = fetch_manifest_document
+      plan = plan_for(manifest, gem_names)
+      plan.manifest_bytes = bytes
+      plan
+    rescue *ACQUISITION_ERRORS => e
+      acquisition_error = "#{e.class}: #{e.message}"
+      cached_policy_plan(gem_names, acquisition_error) || Plan.new(units: [], error: acquisition_error, error_kind: :acquisition)
     rescue UnsupportedRuntimeError => e
       Plan.new(units: [], error: "#{e.class}: #{e.message}", error_kind: :unsupported_runtime)
     rescue StandardError => e
       Plan.new(units: [], error: "#{e.class}: #{e.message}", error_kind: :invalid)
+    end
+
+    # Saves the manifest behind a live +plan+ as the copy a later outage
+    # uses. Call it only after startup accepted the plan (the policy check
+    # passed and the selected gems activated), so a manifest startup rejects
+    # never replaces a working copy. Does nothing without a cache path, for
+    # a cached plan, or when the write fails.
+    #
+    # @param plan [Plan] a plan returned by #policy_plan
+    # @return [void]
+    def save_accepted_manifest(plan)
+      return unless plan.respond_to?(:source) && plan.source == :live && plan.manifest_bytes
+
+      write_manifest_cache(plan.manifest_bytes)
     end
 
     # Downloads, verifies, and installs a previously approved manifest plan.
@@ -300,12 +360,160 @@ module Lich
 
     # @return [Hash] validated manifest document
     def load_manifest
-      document = Timeout.timeout(MANIFEST_TIMEOUT_SECONDS) { JSON.parse(fetch(@manifest_url)) }
+      fetch_manifest_document.first
+    end
+
+    # Fetches (with one retry) and parses the manifest within one time budget.
+    #
+    # @return [Array(Hash, String)] the validated document and its raw bytes
+    # @api private
+    def fetch_manifest_document
+      Timeout.timeout(MANIFEST_TIMEOUT_SECONDS) do
+        bytes = fetch_with_retry(@manifest_url)
+        [validate_manifest_document!(JSON.parse(bytes)), bytes]
+      end
+    end
+
+    # Checks the top-level manifest shape: a schema 1 object with a targets
+    # array. Targets and units are checked later by #plan_for.
+    #
+    # @param document [Object] parsed manifest JSON
+    # @return [Hash] +document+
+    # @raise [Error] when the shape or schema is wrong
+    # @api private
+    def validate_manifest_document!(document)
       raise Error, 'manifest must be a JSON object' unless document.is_a?(Hash)
       raise Error, "unsupported manifest schema #{document['schema'].inspect}" unless document['schema'] == 1
       raise Error, 'manifest targets must be an array' unless document['targets'].is_a?(Array)
 
       document
+    end
+
+    # The applicable target of +manifest+, fully validated, with the units
+    # covering +gem_names+.
+    #
+    # @param manifest [Hash] a document #validate_manifest_document! accepted
+    # @param gem_names [Array<String>] required startup gem names
+    # @return [Plan] a :live plan; #cached_policy_plan relabels it
+    # @raise [UnsupportedRuntimeError] when no target matches this runtime
+    # @raise [Error] for an invalid target or unit
+    # @api private
+    def plan_for(manifest, gem_names)
+      target = target_for(manifest)
+      raise Error, 'accepted policy has no recovery units' if target.fetch('units').empty?
+      target.fetch('units').each { |unit| validate_unit!(unit) }
+      ids = target.fetch('units').map { |unit| unit.fetch('id') }
+      raise Error, 'accepted policy has duplicate unit IDs' unless ids.uniq.length == ids.length
+      target.fetch('units').each do |unit|
+        unless unit.fetch('members').sort == unit.fetch('packages').map { |package| package.fetch('name') }.sort
+          raise Error, "unit #{unit.fetch('id')} members disagree with packages"
+        end
+      end
+      effective = target.merge('units' => RecoveryUnitPolicy.select(target, @lich_version))
+      requested = Array(gem_names).select { |name| effective.fetch('units').any? { |unit| unit_members(unit).include?(name) } }
+      Plan.new(units: units_for(manifest, requested), target: effective, source: :live)
+    end
+
+    # Fetches +url+, once more after a pause when the first failure may be
+    # transient (see #retryable_fetch_error?).
+    #
+    # @param url [String] HTTPS manifest location
+    # @return [String] manifest bytes
+    # @raise [StandardError] one of ACQUISITION_ERRORS after the last attempt
+    # @api private
+    def fetch_with_retry(url)
+      attempt = 0
+      begin
+        attempt += 1
+        fetch(url)
+      rescue *ACQUISITION_ERRORS => e
+        raise unless attempt < MANIFEST_FETCH_ATTEMPTS && retryable_fetch_error?(e)
+
+        @sleeper.call(MANIFEST_RETRY_DELAY_SECONDS)
+        retry
+      end
+    end
+
+    # A client error such as 404 or 403 will not change on retry; a server
+    # error, a non-standard CDN status such as 618, or a dropped connection may.
+    #
+    # @param error [Exception] one of ACQUISITION_ERRORS
+    # @return [Boolean] whether a second attempt may succeed
+    # @api private
+    def retryable_fetch_error?(error)
+      return true unless error.is_a?(OpenURI::HTTPError)
+
+      status = error.io.respond_to?(:status) ? error.io.status.first.to_i : 0
+      !(400..499).cover?(status) || [408, 429].include?(status)
+    end
+
+    # Plans from the saved manifest after a failed fetch, with the same
+    # validation as a live plan.
+    #
+    # @param gem_names [Array<String>] required startup gem names
+    # @param acquisition_error [String] why the live fetch failed
+    # @return [Plan, nil] a :cached plan, or nil if no saved copy is usable
+    # @api private
+    def cached_policy_plan(gem_names, acquisition_error)
+      cached = read_manifest_cache
+      return nil unless cached
+
+      plan = plan_for(cached.fetch(:manifest), gem_names)
+      plan.source = :cached
+      plan.fetched_at = cached.fetch(:fetched_at)
+      plan.acquisition_error = acquisition_error
+      plan
+    rescue StandardError
+      nil
+    end
+
+    # Reads the saved manifest when it matches this manifest URL and Lich
+    # version and its digest.
+    #
+    # @return [Hash, nil] +:manifest+ and +:fetched_at+, or nil when there is
+    #   no cache, or it is unreadable, altered, or for another manifest URL or
+    #   Lich version
+    # @api private
+    def read_manifest_cache
+      return nil unless @manifest_cache_path && File.file?(@manifest_cache_path)
+      return nil if File.size(@manifest_cache_path) > MAX_MANIFEST_BYTES * 2
+
+      wrapper = JSON.parse(File.read(@manifest_cache_path, encoding: 'UTF-8'))
+      return nil unless wrapper.is_a?(Hash) && wrapper['schema'] == 1 && wrapper['url'] == @manifest_url
+      # A copy saved by another Lich version was accepted for that version's
+      # Gemfile; after an update, plain missing-gem checking is safer.
+      return nil unless wrapper['lich_version'] == @lich_version
+
+      text = wrapper['manifest']
+      return nil unless text.is_a?(String) && wrapper['sha256'] == "sha256:#{Digest::SHA256.hexdigest(text)}"
+
+      { manifest: validate_manifest_document!(JSON.parse(text)), fetched_at: wrapper['fetched_at'].to_s }
+    rescue StandardError
+      nil
+    end
+
+    # Saves +bytes+ (a manifest startup accepted) atomically, with this
+    # manifest URL, Lich version, digest and fetch time. A failed write is
+    # ignored: the cache only helps a later start.
+    #
+    # @param bytes [String] raw manifest bytes as fetched
+    # @return [void]
+    # @api private
+    def write_manifest_cache(bytes)
+      return unless @manifest_cache_path
+
+      text = bytes.dup.force_encoding(Encoding::UTF_8)
+      return unless text.valid_encoding?
+
+      wrapper = { 'schema' => 1, 'url' => @manifest_url, 'lich_version' => @lich_version, 'fetched_at' => Time.now.utc.iso8601,
+                  'sha256' => "sha256:#{Digest::SHA256.hexdigest(text)}", 'manifest' => text }
+      FileUtils.mkdir_p(File.dirname(@manifest_cache_path))
+      temp = "#{@manifest_cache_path}.#{Process.pid}.tmp"
+      File.binwrite(temp, JSON.generate(wrapper))
+      File.rename(temp, @manifest_cache_path)
+    rescue StandardError
+      FileUtils.rm_f(temp) if temp
+      nil
     end
 
     def target_for(manifest)
@@ -1012,13 +1220,100 @@ module Lich
         return bytes
       end
 
-      uri.open(http_open_options) do |remote|
+      # Asking for identity stops Net::HTTP from decoding gzip itself: it
+      # returns a cut-short compressed body as whatever prefix it had decoded,
+      # without raising. Here the body arrives as sent, so it can be checked
+      # against Content-Length and then decoded in full (#decode_manifest).
+      uri.open(http_open_options.merge('Accept-Encoding' => 'identity')) do |remote|
         final_uri = remote.base_uri
         parse_https_uri!(final_uri.to_s, 'redirected manifest URL') if final_uri
-        bytes = remote.read(MAX_MANIFEST_BYTES + 1)
+        # read returns nil for an empty body: headers and then a closed
+        # connection.
+        bytes = remote.read(MAX_MANIFEST_BYTES + 1) || ''.b
         raise Error, 'manifest exceeds size limit' if bytes.bytesize > MAX_MANIFEST_BYTES
-        bytes
+        raise IncompleteTransferError, 'manifest body was empty' if bytes.empty?
+
+        require_complete_body!(bytes, remote)
+        decode_manifest(bytes, remote)
       end
+    end
+
+    # Decodes a manifest body a server compressed although #fetch asked for
+    # identity. The whole gzip stream is read and its footer checked, so a
+    # cut-short body raises a Zlib::Error (an acquisition error) rather than
+    # yielding a prefix of the JSON.
+    #
+    # @param bytes [String] the body as sent
+    # @param remote [OpenURI::Meta] the response, for its Content-Encoding
+    # @return [String] the decoded manifest
+    # @raise [UnsupportedEncodingError] for an encoding other than gzip or deflate
+    # @raise [IncompleteTransferError] when the body decodes to nothing
+    # @raise [Zlib::Error] when the compressed body is damaged or incomplete
+    # @api private
+    def decode_manifest(bytes, remote)
+      codings = Array(remote.respond_to?(:content_encoding) ? remote.content_encoding : []).map { |coding| coding.to_s.downcase }
+      codings.reverse.reject { |coding| %w[identity none].include?(coding) }.reduce(bytes) do |body, coding|
+        decoded = case coding
+                  when 'gzip', 'x-gzip'
+                    reader = Zlib::GzipReader.new(StringIO.new(body))
+                    (reader.read(MAX_MANIFEST_BYTES + 1) || ''.b).tap { reader.finish }
+                  when 'deflate'
+                    inflate_bounded(body)
+                  else
+                    raise UnsupportedEncodingError, "manifest Content-Encoding #{coding} is not supported"
+                  end
+        raise Error, 'manifest exceeds size limit' if decoded.bytesize > MAX_MANIFEST_BYTES
+        # As for an uncompressed body: an empty published manifest is a failed
+        # download, not invalid policy.
+        raise IncompleteTransferError, 'manifest body decoded to nothing' if decoded.empty?
+
+        decoded
+      end
+    end
+
+    # Inflates a deflate body in chunks, stopping once the output passes
+    # MAX_MANIFEST_BYTES instead of building the whole decoded string first.
+    #
+    # @param body [String] zlib-wrapped deflate data
+    # @return [String] the decoded body, at most MAX_MANIFEST_BYTES + 1 bytes
+    #   short of raising
+    # @raise [Error] when the output exceeds MAX_MANIFEST_BYTES
+    # @raise [Zlib::Error] when the stream is damaged or ends early
+    # @api private
+    def inflate_bounded(body)
+      inflater = Zlib::Inflate.new
+      decoded = +''.b
+      inflater.inflate(body) do |chunk|
+        decoded << chunk
+        raise Error, 'manifest exceeds size limit' if decoded.bytesize > MAX_MANIFEST_BYTES
+      end
+      inflater.finish
+      raise Zlib::BufError, 'deflate body ended early' unless inflater.finished?
+
+      decoded
+    ensure
+      inflater&.close
+    end
+
+    # Net::HTTP returns a body cut short by a closed connection without
+    # raising. Compares it with Content-Length when that header describes the
+    # returned bytes: an unranged response, compressed or not (#fetch reads
+    # the body as sent).
+    #
+    # @param bytes [String] the body as read
+    # @param remote [OpenURI::Meta] the response, for its headers
+    # @return [void]
+    # @raise [IncompleteTransferError] when fewer bytes arrived than announced
+    # @api private
+    def require_complete_body!(bytes, remote)
+      meta = remote.respond_to?(:meta) ? remote.meta : {}
+      return if meta['content-range']
+
+      length = meta['content-length'].to_s
+      return unless length.match?(/\A\d+\z/)
+      return if bytes.bytesize >= length.to_i
+
+      raise IncompleteTransferError, "manifest body ended after #{bytes.bytesize} of #{length} bytes"
     end
 
     # Installs from a verified local file. No resolver is invoked here: all
