@@ -97,11 +97,10 @@ to `version` starts, and the gap is logged.
    `platform` input, which defaults to `x64-mingw-ucrt`:
    - **x64:** keep the default. An x64 change also needs an installer release (see [Promotion](#promotion)
      and [`RELEASING.md`](RELEASING.md)).
-   - **aarch64: not promoted yet.** There is no aarch64 production release until genesis runs, which is
-     the next platform step in issue #62, after lich-5 5.25.0 and its client registration. Until then, an
-     aarch64 minimum can only ship in the genesis manifest ([`PLATFORM-GENESIS.md`](PLATFORM-GENESIS.md)).
-     After genesis, aarch64 uses the ordinary path: pass `platform=aarch64-mingw-ucrt` on the factory run
-     and on both promote dispatches, with `genesis` left `false`. No installer release either way: the
+   - **aarch64: the ordinary path.** Genesis promoted the first aarch64 manifest on 2026-11-19
+     ([`PLATFORM-GENESIS.md`](PLATFORM-GENESIS.md)), and R4L5-v040.006.009 was its first ordinary
+     promotion. Pass `platform=aarch64-mingw-ucrt` on the factory run and on both promote dispatches,
+     with `genesis` left `false`. No installer release either way: the
      installer builds only x64, and an aarch64 promotion leaves the x64 manifest unchanged.
 
 ## `self_build_equivalent`

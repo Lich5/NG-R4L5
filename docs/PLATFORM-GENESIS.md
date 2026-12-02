@@ -202,10 +202,12 @@ release as its predecessor. R7 then starts with `LICH_GEM_MANIFEST_URL` on Lich 
 
 ### After genesis
 
-- **Retention.** Every GitHub-hosted aarch64 unit downloads from the genesis candidate
-  prerelease, so deleting it breaks every aarch64 install. The retention rule in
-  [RELEASING.md](RELEASING.md#rules) reads every platform's live manifest; follow it before
-  pruning any candidate release.
+- **Retention.** Until the platform's first ordinary promotion, every GitHub-hosted unit
+  downloads from the genesis candidate prerelease, so deleting it breaks every install. For
+  aarch64 that lasted until R4L5-v040.006.009 (2026-12-02), whose promotion moved those units
+  to a new candidate and whose rollback still names the genesis one. The retention rule in
+  [RELEASING.md](RELEASING.md#rules) reads every platform's live manifest and every
+  restorable rollback; follow it before pruning any candidate release.
 
 - **Checked-in copy.** Open the step 9 sync PR from [RELEASING.md](RELEASING.md#9-sync-the-checked-in-manifest)
   for the new platform, adding `manifest/<platform>/R4L5-gem-manifest.json` as a byte-for-byte

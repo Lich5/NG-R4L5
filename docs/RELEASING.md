@@ -9,7 +9,9 @@ design is pending in issue #53. Until it can, an administrator dispatches the ch
 one at a time, as described in
 [Manual release (until the coordinator runs, #53)](#manual-release-until-the-coordinator-runs-53).
 Every installer release so far was cut this way. The model runs are R4L5-v040.004.007 and
-R4L5-v040.005.008, recorded in issue #62.
+R4L5-v040.005.008, recorded in issue #62, and R4L5-v040.006.009, recorded in issue #101. That
+last one moved to a new RubyInstaller and Ruby-GNOME, shipped a lich-5 lockfile refresh, and
+promoted both platforms' manifests in one release (see [Both platforms](#both-platforms)).
 
 Related documents:
 
@@ -56,6 +58,12 @@ its number is the run id. If it does not, find the id with
   (`Ruby4Lich5::RuntimeContract`). Use the vendored pin:
   `git show origin/main:vendor/lich5/contract-source.json | jq -r .commit`. Record it as
   `LICH5`.
+  - **A lich-5 lockfile change** ships by pinning to the head commit of the lich-5 PR that
+    makes it, before that PR merges: the PR's "Windows recovery and installer contract" check
+    can only pass once a manifest built from its lock is live. Re-pin as #103 did for
+    elanthia-online/lich-5#2521. Ask that nobody push to the PR until it merges after step 8
+    (see step 10). The check compares the lockfile's content, so a squash merge stays
+    accepted.
 - **Accepted candidate to reuse (optional).** Reuse needs the candidate whose manifest is
   live now; any other tag fails with "Reuse requires the currently accepted candidate."
   Latest's `installer-provenance.json` names it in `gem_candidate_tag`, if Latest was built
@@ -100,12 +108,35 @@ its number is the run id. If it does not, find the id with
   from starting between this check and your write, so the check narrows the race but does
   not close it.
 
+### Both platforms
+
+`x64-mingw-ucrt` and `aarch64-mingw-ucrt` each have a live manifest. When a change reaches
+both, such as a new RubyInstaller, a Ruby-GNOME bump or a lich-5 lockfile refresh, ship
+both in the same release, so both manifests serve the same Ruby and gems. R4L5-v040.006.009
+did this. aarch64 takes the same steps with `-f platform=aarch64-mingw-ucrt`, and
+`genesis` left `false`:
+
+- **Step 1:** dispatch both factory runs from the same `main` commit and `LICH5`. They can
+  run at the same time; each publishes only its own candidate.
+- **Step 2:** inspect each candidate; pass `-f platform=aarch64-mingw-ucrt` for aarch64.
+- **Step 3:** x64 only (the workflow has no `platform` input).
+- **Step 4:** promote only once both candidates have passed inspect. Then promote x64,
+  wait for that run to finish (all promote runs share one concurrency group), and promote
+  aarch64 with its own three hashes. Recheck the "Manual writes take no lock" query before
+  each one. If the aarch64 build fails, x64 is then not left live on its own.
+- **Steps 5 to 8:** x64 only. The installer builds only x64 (#70), and lich-5 CI reads only
+  the x64 manifest.
+- **Step 9:** sync both checked-in copies.
+
 ### 1. Build and publish a gem candidate
 
 ```sh
 gh workflow run ruby4-bundled-gems-suite.yml --repo $R --ref main \
   -f publish=true -f lich5-commit=$LICH5 -f accepted-candidate-tag=$ACCEPTED
 ```
+
+A dispatch for `aarch64-mingw-ucrt` adds `-f platform=aarch64-mingw-ucrt`; see
+[Both platforms](#both-platforms).
 
 Omit `-f accepted-candidate-tag=...` for a full build. A full build is required whenever
 `config/target-ruby.json`'s `ruby_installer_version` differs from the accepted candidate's,
@@ -145,14 +176,15 @@ gh workflow run promote-gem-candidate.yml --repo $R --ref main \
   Also record `package_policy_changes`, and the packages whose bytes change. The query
   compares both sides: a package only in the candidate prints as `added`, one only in live
   as `removed`, and a changed hash as both. Each line ends in `native` or `pure`. A native
-  package is a platform gem, whose filename ends in `-x64-mingw-ucrt.gem`. Today these are
+  package is a platform gem, whose filename ends in `-x64-mingw-ucrt.gem` (or
+  `-aarch64-mingw-ucrt.gem` in an aarch64 plan). Today these are
   exactly the gems the reviewed registry (`config/curated-gems.json`) classifies as
   `native_pass_through` or `native_self_contained`. Any `native` line, `added` or
   `removed`, means step 3 is required:
 
   ```sh
   jq -r 'def rows: [.[]? | .id as $u | .packages[]? | "\($u) \(.name) \(.sha256) \(
-      if (.filename | endswith("-x64-mingw-ucrt.gem")) then "native" else "pure" end)"];
+      if (.filename | test("-(x64|aarch64)-mingw-ucrt\\.gem$")) then "native" else "pure" end)"];
     .changes[] | (.before | rows) as $b | (.after | rows) as $a |
     (($b - $a)[] | "removed \(.)"), (($a - $b)[] | "added \(.)")' inspect-$INSPECT_RUN/promotion-plan.json
   ```
@@ -172,8 +204,10 @@ changed ([`RUBY-FLOORS.md`](RUBY-FLOORS.md)). A removal counts too: whatever rep
 removed extension, or does without it, must still load on the older Ruby. The native
 packages today are the ten platform gems of `gtk3-runtime` (every member but `red-colors`),
 plus `curses`, `ffi`, `ox` and `sqlite3`.
-Both releases so far ran it: F3 for the floors, and 040.005.008 for seven rebuilt GTK
-members. It is read-only, so run it whenever you are unsure.
+Every release so far ran it: F3 for the floors, 040.005.008 for seven rebuilt GTK members,
+and 040.006.009 for a new RubyInstaller and Ruby-GNOME. It is read-only, so run it whenever
+you are unsure. It has no `platform` input: it installs the x64 baseline RubyInstaller and
+checks an x64 candidate only, so an aarch64 candidate gets no older-Ruby check.
 
 ```sh
 gh workflow run release-check-older-ruby.yml --repo $R --ref main \
@@ -477,6 +511,15 @@ diff <(jq -S .assets build-$BUILD_RUN/installer-release-receipt.json) \
 curl -fsSL https://github.com/$R/releases/download/R4L5-gem-bundle-x64-mingw-ucrt/R4L5-gem-manifest.json | sha256sum
 ```
 
+The REST release listing can lag. On 2026-12-02 it left out both the new draft and that
+day's candidates for some minutes, so the first command printed nothing. If it does, check
+through GraphQL, which `gh release list` uses and which includes drafts:
+
+```sh
+gh release list --repo $R --limit 100 --json tagName,isDraft,createdAt \
+  --jq '.[] | select(.tagName == "R4L5-v'"$VERSION"'")'
+```
+
 Expect:
 
 - exactly one release has the tag, and its `id` is the receipt's `release_id`;
@@ -557,8 +600,12 @@ bundle exec rspec
 ```
 
 - **Pass:** the hash equals `candidate_sha256`, and the suite passes. Some specs compare
-  generated output with the checked-in manifest. #87 had to update one for the new
-  `self_build_equivalent` flags.
+  generated output with the checked-in manifest, or build fixtures from it. #87 had to update
+  one for the new `self_build_equivalent` flags. #105 had to update two: `sequel` and
+  `kramdown` moved from zip units to upstream `.gem` units, and redis moved off 6.0.0. Fix a
+  spec like that to read the value from the manifest, and check it still passes against the
+  previous copy.
+- When both platforms were promoted, one PR can sync both copies (#105).
 
 ### 10. Clear lich-5 CI
 
@@ -615,6 +662,12 @@ upload. To include those, start the range earlier; the contract-job check still 
 
 - **Pass:** main's log reads "R4L5 contract accepted: <n> locked Windows packages; matching
   installer predecessor", and the query prints nothing.
+- **When the release shipped a lich-5 lockfile change** (see
+  [Before you start](#before-you-start)): main's contract job fails until that PR merges,
+  because main still has the old lock. Every other lich-5 PR fails it too until it re-runs
+  after the merge. Re-run the lockfile PR's contract job first. Re-running that one job
+  also re-runs `ci-gate`, which depends on it. Once it passes, merge the PR; main's run for
+  the merge commit then passes.
 - **On failure:** if main still fails after the publish, compare the error with steps 4 and
   8. The live manifest and Latest's `installer-provenance.json`
   (`recovery_manifest_sha256`) must agree.
@@ -656,9 +709,11 @@ apply, and no lich-5 CI window opens.
 - Never delete the production bundle ZIP `R4L5-gem-bundle-x64-mingw-ucrt.zip`
   (`sha256:e80213ff...`) on `R4L5-gem-bundle-x64-mingw-ucrt`. Live manifest units still
   download it. Likewise, keep every candidate release that a unit's `artifact.url` names in
-  a live manifest, on any platform, or in a rollback that can still be restored. The aarch64
-  manifest downloads all of its GitHub assets from its genesis candidate prerelease
-  (`R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1`). A rollback is restorable
+  a live manifest, on any platform, or in a rollback that can still be restored. Since
+  R4L5-v040.006.009, the aarch64 manifest downloads its GitHub assets from
+  `R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1`. Its genesis candidate
+  (`R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1`) is still named by that
+  promotion's rollback (promote run 46935611336). A rollback is restorable
   while its promote run's `gem-promotion-result` artifact has not expired (30 days, step 4
   "On failure"). It can name candidates that no live manifest does: on 2026-11-19 the
   rollbacks still named `R4L5-gem-bundle-x64-mingw-ucrt-candidate-42439882153-1`. Read the
@@ -707,6 +762,9 @@ apply, and no lich-5 CI window opens.
 - If the manifest change adds, removes or changes any native package (any `native` line in
   step 2), or the Ruby floors, run the older-Ruby check (step 3) before promote.
 - Re-run the version proposal after promote, not before (step 5).
+- `gh run watch` can exit non-zero while the run is still going (it did on an API error during
+  the 040.006.009 acceptance). Before reading a failure into it, check
+  `gh run view <id> --json status,conclusion`, and poll `status` until it is `completed`.
 - Publish only after acceptance passes and the draft's assets match
   `installer-release-receipt.json` (steps 7 and 8), and publish by the receipt's
   `release_id`, never by tag.
