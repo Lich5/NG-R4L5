@@ -21,23 +21,23 @@
             "gtk3"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
             {
               "name": "glib2",
-              "version": "4.3.9",
-              "filename": "glib2-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:d325bc8712c92a08a4f12314b7d13e82ee8dacdd3602208fbd78d39a220b8f7f"
+              "version": "4.4.0",
+              "filename": "glib2-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:b1604986cb88530701c0d44e875c30a5be0c4a787559cab47026d6e4c375455e"
             },
             {
               "name": "atk",
-              "version": "4.3.9",
-              "filename": "atk-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:8a0c5917160a3b203072c735d067cd27ffb3c569190b432c41abe93fca30f1e5"
+              "version": "4.4.0",
+              "filename": "atk-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:5b2a9c5b5e3a93672f14d7f9b4331639968bc1bd5282282b0a1eadc9b1f4e921"
             },
             {
               "name": "red-colors",
@@ -49,49 +49,49 @@
               "name": "cairo",
               "version": "1.18.5",
               "filename": "cairo-1.18.5-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:33e1a3dd90724fab46f6d494c6ed665f2149daccd941ada1996aeeda071ca742"
+              "sha256": "sha256:d3989c904af7d8def98901a3b42af9d6b23f6eab5a251f3014a51daa309e0166"
             },
             {
               "name": "cairo-gobject",
-              "version": "4.3.9",
-              "filename": "cairo-gobject-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:2082514ae1571a90e3db538abd660865dd3b10c67d282e9bbe90dd224eedf6c6"
+              "version": "4.4.0",
+              "filename": "cairo-gobject-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:6470cec54328727773e7c5c15b1b589c436e9e28cf03498df8e26cb59bd16b09"
             },
             {
               "name": "gobject-introspection",
-              "version": "4.3.9",
-              "filename": "gobject-introspection-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:66049f658c29af7218c8ae83fa36b3bff121fbc7196218a7c6bcad36e5963bb5"
+              "version": "4.4.0",
+              "filename": "gobject-introspection-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:87588fe6ee8af8364beeb00fdec7fd9fd018a0f22327b5210d7176213cd5b65b"
             },
             {
               "name": "gio2",
-              "version": "4.3.9",
-              "filename": "gio2-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:bd506f3482d7415e269c330ea17933aede1e6ee001743158c2317993a9e62451"
+              "version": "4.4.0",
+              "filename": "gio2-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:3168c40754487b2bc36ae729a629f9711fcba730a06e7e9d5d39c2fcbb940659"
             },
             {
               "name": "gdk_pixbuf2",
-              "version": "4.3.9",
-              "filename": "gdk_pixbuf2-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:167a8cbbb3b53dfe08d715c4eac0ffffa45cf8ed96da0057e505bb9ffdc1dc6c"
+              "version": "4.4.0",
+              "filename": "gdk_pixbuf2-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:387fd5912b4a8e4f3ff069beda0eb29d0b30f8fdb86497f9e834ebb7c8c595fa"
             },
             {
               "name": "pango",
-              "version": "4.3.9",
-              "filename": "pango-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:8127da14419d37f4a0213f6d931d7df8e155f868fac9c4096814528a1f14e2b8"
+              "version": "4.4.0",
+              "filename": "pango-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:426daf401fbd5607e96c3322f5bd8ef930e2d8c8a8de3e2ce2fa296562345555"
             },
             {
               "name": "gdk3",
-              "version": "4.3.9",
-              "filename": "gdk3-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:6d70c9b1aa5c23629668f75467e4d49a8468d46c785297facfd68fa59d5292ad"
+              "version": "4.4.0",
+              "filename": "gdk3-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:4bd5a46bd1350dbac286b82c25cb436f2ab9c4ca79d1b6ed15f7ab602c8a17bc"
             },
             {
               "name": "gtk3",
-              "version": "4.3.9",
-              "filename": "gtk3-4.3.9-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:cac283b62903741c393b2dde8f362266e2e3903bdd3ff072387ba2452524f1ec"
+              "version": "4.4.0",
+              "filename": "gtk3-4.4.0-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:18665715bb071bc7632d7b139fe3f64cc1b0612f3b425db390c55c531d824909"
             }
           ],
           "install_order": [
@@ -114,9 +114,9 @@
             "curses"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-curses-1.7.0-aarch64-mingw-ucrt.gem",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-curses-1.7.0-aarch64-mingw-ucrt.gem",
             "filename": "R4L5-curses-1.7.0-aarch64-mingw-ucrt.gem",
-            "sha256": "sha256:c1897b9f125009f5b4c4a22983382f39ece86f838b28ed28e444c32fd42a5b63",
+            "sha256": "sha256:5cf99061bcf04619d4170069b23fc1917d12aeacdfcbca3a41543e3ba5ec2f5a",
             "archive": "gem"
           },
           "packages": [
@@ -124,7 +124,7 @@
               "name": "curses",
               "version": "1.7.0",
               "filename": "R4L5-curses-1.7.0-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:c1897b9f125009f5b4c4a22983382f39ece86f838b28ed28e444c32fd42a5b63",
+              "sha256": "sha256:5cf99061bcf04619d4170069b23fc1917d12aeacdfcbca3a41543e3ba5ec2f5a",
               "self_build_equivalent": true
             }
           ],
@@ -207,17 +207,17 @@
             "kramdown"
           ],
           "artifact": {
-            "url": "https://rubygems.org/downloads/kramdown-2.5.2.gem",
-            "filename": "kramdown-2.5.2.gem",
-            "sha256": "sha256:1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa",
+            "url": "https://rubygems.org/downloads/kramdown-2.6.1.gem",
+            "filename": "kramdown-2.6.1.gem",
+            "sha256": "sha256:fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641",
             "archive": "gem"
           },
           "packages": [
             {
               "name": "kramdown",
-              "version": "2.5.2",
-              "filename": "kramdown-2.5.2.gem",
-              "sha256": "sha256:1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa"
+              "version": "2.6.1",
+              "filename": "kramdown-2.6.1.gem",
+              "sha256": "sha256:fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641"
             }
           ],
           "install_order": [
@@ -253,17 +253,17 @@
             "ox"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-ox-2.14.29-aarch64-mingw-ucrt.gem",
-            "filename": "R4L5-ox-2.14.29-aarch64-mingw-ucrt.gem",
-            "sha256": "sha256:11b48def9368bbfc4f0d0e6758281e3f4d58df18b7c8037d113c87b2812c3bf6",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-ox-2.14.30-aarch64-mingw-ucrt.gem",
+            "filename": "R4L5-ox-2.14.30-aarch64-mingw-ucrt.gem",
+            "sha256": "sha256:34b4fa49de54dfebd9088fec743cb8004b0a24ca5ba1ca842ccdd7df5846cf83",
             "archive": "gem"
           },
           "packages": [
             {
               "name": "ox",
-              "version": "2.14.29",
-              "filename": "R4L5-ox-2.14.29-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:11b48def9368bbfc4f0d0e6758281e3f4d58df18b7c8037d113c87b2812c3bf6",
+              "version": "2.14.30",
+              "filename": "R4L5-ox-2.14.30-aarch64-mingw-ucrt.gem",
+              "sha256": "sha256:34b4fa49de54dfebd9088fec743cb8004b0a24ca5ba1ca842ccdd7df5846cf83",
               "self_build_equivalent": true
             }
           ],
@@ -279,29 +279,29 @@
             "redis"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
             {
               "name": "connection_pool",
-              "version": "3.0.2",
-              "filename": "connection_pool-3.0.2.gem",
-              "sha256": "sha256:33fff5ba71a12d2aa26cb72b1db8bba2a1a01823559fb01d29eb74c286e62e0a"
+              "version": "3.0.3",
+              "filename": "connection_pool-3.0.3.gem",
+              "sha256": "sha256:e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e"
             },
             {
               "name": "redis-client",
-              "version": "0.30.1",
-              "filename": "redis-client-0.30.1.gem",
-              "sha256": "sha256:5151bc5c7bbfe48623732cdae3b900d8a22dc691cc7cdfacfb351ac55116522d"
+              "version": "0.31.0",
+              "filename": "redis-client-0.31.0.gem",
+              "sha256": "sha256:6820cb2a21e6795a823141f50fd25e655de2b8dc8ff833b43509a27b0263fd75"
             },
             {
               "name": "redis",
-              "version": "6.0.0",
-              "filename": "redis-6.0.0.gem",
-              "sha256": "sha256:de71c10edd106986b759ec7ecdd08b63b9c0ee7414a0d0c1da73d31ba2bccda6"
+              "version": "6.1.1",
+              "filename": "redis-6.1.1.gem",
+              "sha256": "sha256:dd9c591a518c21ba42aa8d275dc7068d25dc4a352911280a644ec2abd0ebe573"
             }
           ],
           "install_order": [
@@ -316,17 +316,17 @@
             "sequel"
           ],
           "artifact": {
-            "url": "https://rubygems.org/downloads/sequel-5.109.0.gem",
-            "filename": "sequel-5.109.0.gem",
-            "sha256": "sha256:e0d1d474442d620c8497d7f4851c0cc3a277920519051b8014b2877aa55efffe",
+            "url": "https://rubygems.org/downloads/sequel-5.111.0.gem",
+            "filename": "sequel-5.111.0.gem",
+            "sha256": "sha256:ecb5490d8d79f630bf95ee8ce6d1bb0b5a276adcbd7b23e038ac53ce4235890e",
             "archive": "gem"
           },
           "packages": [
             {
               "name": "sequel",
-              "version": "5.109.0",
-              "filename": "sequel-5.109.0.gem",
-              "sha256": "sha256:e0d1d474442d620c8497d7f4851c0cc3a277920519051b8014b2877aa55efffe"
+              "version": "5.111.0",
+              "filename": "sequel-5.111.0.gem",
+              "sha256": "sha256:ecb5490d8d79f630bf95ee8ce6d1bb0b5a276adcbd7b23e038ac53ce4235890e"
             }
           ],
           "install_order": [
@@ -341,9 +341,9 @@
             "terminal-table"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
@@ -361,9 +361,9 @@
             },
             {
               "name": "terminal-table",
-              "version": "4.0.0",
-              "filename": "terminal-table-4.0.0.gem",
-              "sha256": "sha256:f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2"
+              "version": "4.1.0",
+              "filename": "terminal-table-4.1.0.gem",
+              "sha256": "sha256:420b206116f1c8c68719814100ed760c57c61e12ae250f973a904b55f45c3266"
             }
           ],
           "install_order": [
@@ -379,9 +379,9 @@
             "tzinfo"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
@@ -411,9 +411,9 @@
             "tzinfo-data"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
@@ -431,9 +431,9 @@
             },
             {
               "name": "tzinfo-data",
-              "version": "1.2026.5",
-              "filename": "tzinfo-data-1.2026.5.gem",
-              "sha256": "sha256:0bdc3c5a540b1704f73a7b5c9be5c90bd0a5866c8e9e8e8a7885977d23a81645"
+              "version": "1.2026.6",
+              "filename": "tzinfo-data-1.2026.6.gem",
+              "sha256": "sha256:fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670"
             }
           ],
           "install_order": [
@@ -472,9 +472,9 @@
             "sqlite3"
           ],
           "artifact": {
-            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-44416075824-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
+            "url": "https://github.com/elanthia-online/Ruby4Lich5/releases/download/R4L5-gem-bundle-aarch64-mingw-ucrt-candidate-46933408785-1/R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
             "filename": "R4L5-gem-bundle-aarch64-mingw-ucrt.zip",
-            "sha256": "sha256:392c62dbea8a7bde8c466a3ea6a4513fdf628e2d333c234c0105337b904b53db",
+            "sha256": "sha256:e4789216a390c3419d43568755acad76e40b3c99edddea2c62a7aa19f6408f39",
             "archive": "zip"
           },
           "packages": [
@@ -488,7 +488,7 @@
               "name": "sqlite3",
               "version": "2.10.2",
               "filename": "sqlite3-2.10.2-aarch64-mingw-ucrt.gem",
-              "sha256": "sha256:cfc8cd3cbf6525779190e6c587aab56953e81514265d16e55e4c8c09a8313a92",
+              "sha256": "sha256:0ef0b3d0812c04824dbf9c905720039d0a642bf5737cbb88c3b8cd8bba509a1b",
               "self_build_equivalent": true
             }
           ],
@@ -500,19 +500,19 @@
       ],
       "contract": {
         "schema": 2,
-        "lich5_commit": "b3678bc2b1252f4c13c2926142b8201534bb41d5",
+        "lich5_commit": "e0553c6520b9b8217134ddf3b3415844249db7fa",
         "lich_version": "5.25.0",
         "recovery_consumer": {
-          "commit": "b3678bc2b1252f4c13c2926142b8201534bb41d5",
-          "sha256": "08c9c011350f818ab8fc1d3a6e4ad636ce57d5536a48e3478a693310e6ec77d1",
+          "commit": "e0553c6520b9b8217134ddf3b3415844249db7fa",
+          "sha256": "53cbaa7bebe3e2bdf134e1a5f707a139c6c16b428337f8593f07ed01575e8ca9",
           "policy_sha256": "82f699a7e5f875ce5975c5de50e0d762cb9c578cd7a25ee23ef5477b23381b27"
         },
         "gemfile_sha256": "c3049a289cc98d5a29d9765eb1773fa4379e09519822c8486523650792e430bd",
-        "lock_sha256": "c4b3f1ebf2606c3031c675286c4dbb1ab7b4980cf849f2edbfca518fa7c066c6",
-        "ruby_installer_version": "4.0.9-1",
+        "lock_sha256": "011407170f381fac3eb798f203cfff2970691448575f0826dc75f46de9b764b2",
+        "ruby_installer_version": "4.0.10-1",
         "reader_sha256": "4155918d99119bd8f674f8f9917629e863775403cdf6ddd644e2608019e16843",
         "ruby_inventory": {
-          "ruby_version": "4.0.9",
+          "ruby_version": "4.0.10",
           "ruby_abi": "4.0",
           "platform": "aarch64-mingw-ucrt",
           "gems": {
@@ -1013,7 +1013,7 @@
           }
         },
         "measured_ruby_inventory": {
-          "ruby_version": "4.0.9",
+          "ruby_version": "4.0.10",
           "ruby_abi": "4.0",
           "platform": "aarch64-mingw-ucrt",
           "gems": {
@@ -1143,7 +1143,7 @@
               }
             },
             "json": {
-              "version": "2.18.0",
+              "version": "2.18.3",
               "dependencies": {}
             },
             "logger": {
@@ -1530,10 +1530,10 @@
           },
           "connection_pool": {
             "name": "connection_pool",
-            "version": "3.0.2",
+            "version": "3.0.3",
             "platform": "ruby",
             "dependencies": {},
-            "sha256": "33fff5ba71a12d2aa26cb72b1db8bba2a1a01823559fb01d29eb74c286e62e0a"
+            "sha256": "e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e"
           },
           "curses": {
             "name": "curses",
@@ -1551,14 +1551,14 @@
           },
           "kramdown": {
             "name": "kramdown",
-            "version": "2.5.2",
+            "version": "2.6.1",
             "platform": "ruby",
             "dependencies": {
               "rexml": [
                 ">= 3.4.4"
               ]
             },
-            "sha256": "1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa"
+            "sha256": "fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641"
           },
           "mini_portile2": {
             "name": "mini_portile2",
@@ -1576,47 +1576,47 @@
           },
           "ox": {
             "name": "ox",
-            "version": "2.14.29",
+            "version": "2.14.30",
             "platform": "ruby",
             "dependencies": {
               "bigdecimal": [
                 ">= 3.0"
               ]
             },
-            "sha256": "206736d5a8dade9dca10cf72022bc157ad6ca3eecaba3853918426ed88e12dc2"
+            "sha256": "c6f621ced5212111a84439c8c2ab3926d908d4789d8bfa74bbec2f1beac745c5"
           },
           "redis": {
             "name": "redis",
-            "version": "6.0.0",
+            "version": "6.1.1",
             "platform": "ruby",
             "dependencies": {
               "redis-client": [
-                "= 0.30.1"
+                "= 0.31.0"
               ]
             },
-            "sha256": "de71c10edd106986b759ec7ecdd08b63b9c0ee7414a0d0c1da73d31ba2bccda6"
+            "sha256": "dd9c591a518c21ba42aa8d275dc7068d25dc4a352911280a644ec2abd0ebe573"
           },
           "redis-client": {
             "name": "redis-client",
-            "version": "0.30.1",
+            "version": "0.31.0",
             "platform": "ruby",
             "dependencies": {
               "connection_pool": [
                 ">= 0"
               ]
             },
-            "sha256": "5151bc5c7bbfe48623732cdae3b900d8a22dc691cc7cdfacfb351ac55116522d"
+            "sha256": "6820cb2a21e6795a823141f50fd25e655de2b8dc8ff833b43509a27b0263fd75"
           },
           "sequel": {
             "name": "sequel",
-            "version": "5.109.0",
+            "version": "5.111.0",
             "platform": "ruby",
             "dependencies": {
               "bigdecimal": [
                 ">= 0"
               ]
             },
-            "sha256": "e0d1d474442d620c8497d7f4851c0cc3a277920519051b8014b2877aa55efffe"
+            "sha256": "ecb5490d8d79f630bf95ee8ce6d1bb0b5a276adcbd7b23e038ac53ce4235890e"
           },
           "sqlite3": {
             "name": "sqlite3",
@@ -1631,7 +1631,7 @@
           },
           "terminal-table": {
             "name": "terminal-table",
-            "version": "4.0.0",
+            "version": "4.1.0",
             "platform": "ruby",
             "dependencies": {
               "unicode-display_width": [
@@ -1639,7 +1639,7 @@
                 "< 4"
               ]
             },
-            "sha256": "f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2"
+            "sha256": "420b206116f1c8c68719814100ed760c57c61e12ae250f973a904b55f45c3266"
           },
           "tzinfo": {
             "name": "tzinfo",
@@ -1654,14 +1654,14 @@
           },
           "tzinfo-data": {
             "name": "tzinfo-data",
-            "version": "1.2026.5",
+            "version": "1.2026.6",
             "platform": "ruby",
             "dependencies": {
               "tzinfo": [
                 ">= 1.0.0"
               ]
             },
-            "sha256": "0bdc3c5a540b1704f73a7b5c9be5c90bd0a5866c8e9e8e8a7885977d23a81645"
+            "sha256": "fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670"
           },
           "unicode-display_width": {
             "name": "unicode-display_width",
@@ -1713,10 +1713,10 @@
           },
           "connection_pool": {
             "name": "connection_pool",
-            "version": "3.0.2",
+            "version": "3.0.3",
             "platform": "ruby",
             "dependencies": {},
-            "sha256": "33fff5ba71a12d2aa26cb72b1db8bba2a1a01823559fb01d29eb74c286e62e0a"
+            "sha256": "e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e"
           },
           "curses": {
             "name": "curses",
@@ -1741,14 +1741,14 @@
           },
           "kramdown": {
             "name": "kramdown",
-            "version": "2.5.2",
+            "version": "2.6.1",
             "platform": "ruby",
             "dependencies": {
               "rexml": [
                 ">= 3.4.4"
               ]
             },
-            "sha256": "1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa"
+            "sha256": "fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641"
           },
           "language_server-protocol": {
             "name": "language_server-protocol",
@@ -1780,14 +1780,14 @@
           },
           "ox": {
             "name": "ox",
-            "version": "2.14.29",
+            "version": "2.14.30",
             "platform": "ruby",
             "dependencies": {
               "bigdecimal": [
                 ">= 3.0"
               ]
             },
-            "sha256": "206736d5a8dade9dca10cf72022bc157ad6ca3eecaba3853918426ed88e12dc2"
+            "sha256": "c6f621ced5212111a84439c8c2ab3926d908d4789d8bfa74bbec2f1beac745c5"
           },
           "parallel": {
             "name": "parallel",
@@ -1798,18 +1798,18 @@
           },
           "parallel_tests": {
             "name": "parallel_tests",
-            "version": "5.8.0",
+            "version": "5.9.0",
             "platform": "ruby",
             "dependencies": {
               "parallel": [
                 ">= 0"
               ]
             },
-            "sha256": "181898cbee2ffb1c796274ce31d27f792a421324609bfc7e9b5531d929d91eda"
+            "sha256": "593169873cfeefe54f233103238cb3b078320e6eac0155d0f1107b39233f98f8"
           },
           "parser": {
             "name": "parser",
-            "version": "3.3.13.0",
+            "version": "3.3.14.0",
             "platform": "ruby",
             "dependencies": {
               "ast": [
@@ -1819,7 +1819,7 @@
                 ">= 0"
               ]
             },
-            "sha256": "e02f9b63c2fe05b0c68f692ba4df89b3cb113b663964f75d988fbebfd6c3deca"
+            "sha256": "62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f"
           },
           "rainbow": {
             "name": "rainbow",
@@ -1844,32 +1844,32 @@
           },
           "redis": {
             "name": "redis",
-            "version": "6.0.0",
+            "version": "6.1.1",
             "platform": "ruby",
             "dependencies": {
               "redis-client": [
-                "= 0.30.1"
+                "= 0.31.0"
               ]
             },
-            "sha256": "de71c10edd106986b759ec7ecdd08b63b9c0ee7414a0d0c1da73d31ba2bccda6"
+            "sha256": "dd9c591a518c21ba42aa8d275dc7068d25dc4a352911280a644ec2abd0ebe573"
           },
           "redis-client": {
             "name": "redis-client",
-            "version": "0.30.1",
+            "version": "0.31.0",
             "platform": "ruby",
             "dependencies": {
               "connection_pool": [
                 ">= 0"
               ]
             },
-            "sha256": "5151bc5c7bbfe48623732cdae3b900d8a22dc691cc7cdfacfb351ac55116522d"
+            "sha256": "6820cb2a21e6795a823141f50fd25e655de2b8dc8ff833b43509a27b0263fd75"
           },
           "regexp_parser": {
             "name": "regexp_parser",
-            "version": "2.13.1",
+            "version": "2.13.4",
             "platform": "ruby",
             "dependencies": {},
-            "sha256": "5aedb6b7c35688f51e86eef17a15374dfd287c83f4ca644b2c5f3ec50a33b44b"
+            "sha256": "1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b"
           },
           "rspec": {
             "name": "rspec",
@@ -1890,18 +1890,18 @@
           },
           "rspec-core": {
             "name": "rspec-core",
-            "version": "3.13.6",
+            "version": "3.13.7",
             "platform": "ruby",
             "dependencies": {
               "rspec-support": [
                 "~> 3.13.0"
               ]
             },
-            "sha256": "a8823c6411667b60a8bca135364351dda34cd55e44ff94c4be4633b37d828b2d"
+            "sha256": "c64ff16d9788119805cbc6a3f4b6d87cc22417c2d25976a3330de136896b5469"
           },
           "rspec-expectations": {
             "name": "rspec-expectations",
-            "version": "3.13.5",
+            "version": "3.13.6",
             "platform": "ruby",
             "dependencies": {
               "diff-lcs": [
@@ -1912,11 +1912,11 @@
                 "~> 3.13.0"
               ]
             },
-            "sha256": "33a4d3a1d95060aea4c94e9f237030a8f9eae5615e9bd85718fe3a09e4b58836"
+            "sha256": "bf538ca6d367ff5b0d85a87fdb5c0c6038f2cd1308a0eeba07476caa02d22f35"
           },
           "rspec-mocks": {
             "name": "rspec-mocks",
-            "version": "3.13.8",
+            "version": "3.13.9",
             "platform": "ruby",
             "dependencies": {
               "diff-lcs": [
@@ -1927,14 +1927,14 @@
                 "~> 3.13.0"
               ]
             },
-            "sha256": "086ad3d3d17533f4237643de0b5c42f04b66348c28bf6b9c2d3f4a3b01af1d47"
+            "sha256": "ea5c7ff3054a6098ca6039aacef80aec69d5a8a3ef80be8fc88337359b672a30"
           },
           "rspec-support": {
             "name": "rspec-support",
-            "version": "3.13.7",
+            "version": "3.13.8",
             "platform": "ruby",
             "dependencies": {},
-            "sha256": "0640e5570872aafefd79867901deeeeb40b0c9875a36b983d85f54fb7381c47c"
+            "sha256": "e4160030309b7e3e9d9863dfe720a35dfcc577162f5402cd68fc8c5258a0ffd6"
           },
           "rubocop": {
             "name": "rubocop",
@@ -1980,17 +1980,23 @@
           },
           "rubocop-ast": {
             "name": "rubocop-ast",
-            "version": "1.50.0",
+            "version": "1.54.0",
             "platform": "ruby",
             "dependencies": {
+              "ast": [
+                "~> 2.4"
+              ],
               "parser": [
                 ">= 3.3.7.2"
               ],
               "prism": [
-                "~> 1.7"
+                ">= 1.7"
+              ],
+              "racc": [
+                ">= 0"
               ]
             },
-            "sha256": "b9ca88300da0803ee222ad20cdb30494c0a784eed06fdc35d254b06d662788db"
+            "sha256": "11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1"
           },
           "ruby-lsp": {
             "name": "ruby-lsp",
@@ -2020,21 +2026,21 @@
           },
           "sequel": {
             "name": "sequel",
-            "version": "5.109.0",
+            "version": "5.111.0",
             "platform": "ruby",
             "dependencies": {
               "bigdecimal": [
                 ">= 0"
               ]
             },
-            "sha256": "e0d1d474442d620c8497d7f4851c0cc3a277920519051b8014b2877aa55efffe"
+            "sha256": "ecb5490d8d79f630bf95ee8ce6d1bb0b5a276adcbd7b23e038ac53ce4235890e"
           },
           "sorbet-runtime": {
             "name": "sorbet-runtime",
-            "version": "0.6.13602",
+            "version": "0.6.13737",
             "platform": "ruby",
             "dependencies": {},
-            "sha256": "a6738fe7b6f22253a32a65ccdcafc2ff0d48dcfcc8df3b1f19c11471bacdd4ac"
+            "sha256": "ee3fe1df7309068f5b1fb87947a0fd42c06e5289233a464c033a8ee0ce23dbc3"
           },
           "sqlite3": {
             "name": "sqlite3",
@@ -2049,7 +2055,7 @@
           },
           "terminal-table": {
             "name": "terminal-table",
-            "version": "4.0.0",
+            "version": "4.1.0",
             "platform": "ruby",
             "dependencies": {
               "unicode-display_width": [
@@ -2057,7 +2063,7 @@
                 "< 4"
               ]
             },
-            "sha256": "f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2"
+            "sha256": "420b206116f1c8c68719814100ed760c57c61e12ae250f973a904b55f45c3266"
           },
           "tzinfo": {
             "name": "tzinfo",
@@ -2072,14 +2078,14 @@
           },
           "tzinfo-data": {
             "name": "tzinfo-data",
-            "version": "1.2026.5",
+            "version": "1.2026.6",
             "platform": "ruby",
             "dependencies": {
               "tzinfo": [
                 ">= 1.0.0"
               ]
             },
-            "sha256": "0bdc3c5a540b1704f73a7b5c9be5c90bd0a5866c8e9e8e8a7885977d23a81645"
+            "sha256": "fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670"
           },
           "unicode-display_width": {
             "name": "unicode-display_width",
@@ -2141,7 +2147,7 @@
             "supplied": "1.8.0"
           },
           "json": {
-            "locked": "3.1.0",
+            "locked": "3.2.0",
             "supplied": "2.18.0"
           },
           "logger": {
@@ -2201,14 +2207,14 @@
             "supplied": "0.4.0"
           },
           "zlib": {
-            "locked": "3.2.4",
+            "locked": "3.3.0",
             "supplied": "3.2.2"
           }
         },
         "gtk_source": {
-          "commit": "19b8f15863e4741e5e4f967bcb5f46f3000174b1",
-          "sha256": "a79aafc1e62c750b0e13ad4681ad051afbdbc8e39ea52a9acc229ce2fbded1a8",
-          "version": "4.3.9"
+          "commit": "89256c18c5a458fd2f2c4823a24c24183c9591d2",
+          "sha256": "798d7049bde0fbb50c9d82c3cc28f296899e9789eb34bba8e152354dec5f2608",
+          "version": "4.4.0"
         },
         "build_roles": {
           "gtk": [
@@ -2247,7 +2253,7 @@
           "webrick"
         ],
         "promotable": true,
-        "windows_contract_sha256": "a3d334b6f06f799b0f8282c9b06bc063c19eba6741de029ad7e5a5aeb8a6cf04",
+        "windows_contract_sha256": "ca010bfb2cd714f33e59198642e55e7305d6d30ceff794c540a79a894c56a409",
         "build_tooling": {
           "pkg-config": {
             "name": "pkg-config",

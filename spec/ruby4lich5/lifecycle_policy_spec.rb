@@ -172,15 +172,19 @@ RSpec.describe 'Lifecycle promotion guarantees' do
   def withdrawal_sequence
     target = source.fetch('targets').first
     redis = target.fetch('units').find { |unit| unit['id'] == 'redis' }
-    sequel = target.fetch('units').find { |unit| unit['id'] == 'sequel' }
+    # Any other zip unit can take over connection_pool; a gem unit holds
+    # exactly one package. Which units are zips follows the live manifest.
+    receiver = target.fetch('units').reject { |unit| %w[redis gtk3-runtime].include?(unit['id']) }
+                                    .select { |unit| unit.dig('artifact', 'archive') == 'zip' }.min_by { |unit| unit['id'] }
     pool = redis.fetch('packages').find { |package| package['name'] == 'connection_pool' }
     raise 'fixture must include redis-owned connection_pool' unless pool
+    raise 'fixture must include another zip unit' unless receiver
 
     changed = Marshal.load(Marshal.dump(source))
-    changed_sequel = changed.fetch('targets').first.fetch('units').find { |unit| unit['id'] == sequel['id'] }
-    changed_sequel['members'] << 'connection_pool'
-    changed_sequel['packages'] << pool
-    changed_sequel['install_order'].unshift('connection_pool')
+    changed_receiver = changed.fetch('targets').first.fetch('units').find { |unit| unit['id'] == receiver['id'] }
+    changed_receiver['members'] << 'connection_pool'
+    changed_receiver['packages'] << pool
+    changed_receiver['install_order'].unshift('connection_pool')
     policy = Ruby4Lich5::LifecyclePolicy.new('schema' => 1, 'units' => {
       'redis' => { 'state' => 'withdrawn', 'until_date' => '2020-01-01', 'roots' => ['redis'] }
     }, 'ranges' => {})

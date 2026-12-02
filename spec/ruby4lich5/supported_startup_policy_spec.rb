@@ -138,18 +138,19 @@ RSpec.describe Ruby4Lich5::SupportedStartupPolicy do
     it 'runs no extra checker when no minimum is below its version' do
       baseline = checker_runs
       expect(baseline).to eq(context.fetch('supported_startup_policy').fetch('clients').map { |client| client.fetch('id').sub(/-(?:core|gtk)\z/, '') }.uniq.size)
-      redis.each { |package| package['minimum'] = '6.0.0.0' }
+      # The served version, written differently: minimums compare as versions.
+      redis.each { |package| package['minimum'] = "#{package.fetch('version')}.0" }
       expect(checker_runs).to eq(baseline)
     end
 
     it 'runs every checker again at the minimum tuple and leaves the approval identity unchanged' do
       unchanged = context.fetch('supported_startup_policy')
-      redis.each { |package| package['minimum'] = '6.0.0' }
+      redis.each { |package| package['minimum'] = package.fetch('version') }
       baseline = checker_runs
       redis.each { |package| package['minimum'] = '5.0.0' }
       expect(context.fetch('supported_startup_policy')).to eq(unchanged)
       expect { verify }.to raise_error(ArgumentError, /supported startup policy rejected:.*supported client v5_24_\d-core/m)
-      redis.each { |package| package['minimum'] = '6.0.0' }
+      redis.each { |package| package['minimum'] = package.fetch('version') }
       document.fetch('targets').first.fetch('contract').fetch('ruby_inventory').fetch('gems')['json']['dependencies'] = { 'redis' => ['>= 5'] }
       redis.each { |package| package['minimum'] = '5.0.0' }
       expect(checker_runs).to eq(baseline * 2)
