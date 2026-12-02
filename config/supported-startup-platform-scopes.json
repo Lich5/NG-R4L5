@@ -4,7 +4,7 @@
     "aarch64-mingw-ucrt": {
       "legacy": [],
       "startup": [],
-      "soak": ["v5_25_0"],
+      "soak": ["v5_25_0", "v5_25_1"],
       "ranged": true
     }
   }
