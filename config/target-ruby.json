@@ -3,11 +3,15 @@
   "ruby_installer_version": "4.0.10-1",
   "platform": "x64-mingw-ucrt",
   "ruby_abi": "4.0",
-  "gtk_version": "4.3.9",
+  "gtk_version": "4.4.0",
   "gtk_sources": {
     "4.3.9": {
       "commit": "19b8f15863e4741e5e4f967bcb5f46f3000174b1",
       "sha256": "a79aafc1e62c750b0e13ad4681ad051afbdbc8e39ea52a9acc229ce2fbded1a8"
+    },
+    "4.4.0": {
+      "commit": "89256c18c5a458fd2f2c4823a24c24183c9591d2",
+      "sha256": "798d7049bde0fbb50c9d82c3cc28f296899e9789eb34bba8e152354dec5f2608"
     }
   }
 }

@@ -30,7 +30,7 @@ to `version` starts, and the gap is logged.
   - A minimum above the version stops generation.
   - So does a minimum on a package another member of its unit pins exactly, judged from the resolution
     lock's requirements. Any `=` clause counts as a pin, even next to a looser one (`= 2.0, >= 1.0`). A lower installed copy could never resolve with that dependent.
-    Today's exact pins are redis → redis-client and the Ruby-GNOME `= 4.3.9` pins.
+    Today's exact pins are redis → redis-client and the Ruby-GNOME `= 4.4.0` pins.
   - The minimum is decided once per package name and written on every copy (concurrent-ruby and tzinfo
     appear in several units).
 - **Manifest check** (`GemManifestValidator`):

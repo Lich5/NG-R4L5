@@ -59,7 +59,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
 
   def contract(**args)
     described_class.new(source_directory: @source, commit: 'd' * 40, inventory: inventory,
-                        registry: registry, gtk_version: '4.3.9', baseline: baseline, **args)
+                        registry: registry, gtk_version: TargetRuby::GTK, baseline: baseline, **args)
   end
 
   def spec(name, version, dependencies = {})
@@ -71,7 +71,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   end
 
   def upstream(extra_dependency: false, gtk_specs: [])
-    specs = [spec('gtk3', '4.3.9', 'json' => '>= 0'), spec('redis', '6.0.0', 'redis-client' => '>= 0'),
+    specs = [spec('gtk3', TargetRuby::GTK, 'json' => '>= 0'), spec('redis', '6.0.0', 'redis-client' => '>= 0'),
              spec('redis-client', '0.30.1', 'json' => '>= 3.0'), spec('redis-client', '99.0.0', 'json' => '>= 3.0')]
     if extra_dependency
       specs.find { |item| item.name == 'redis' }.add_runtime_dependency('unlocked')
@@ -101,7 +101,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
     result = contract
     expect(result.pins).to eq('redis' => '6.0.0', 'redis-client' => '0.30.1')
     expect(result.data.fetch('bundled_comparison')).to eq('json' => { 'locked' => '3.1.0', 'supplied' => '3.2.0' })
-    expect(result.roots).to eq('redis' => '6.0.0', 'gtk3' => '4.3.9')
+    expect(result.roots).to eq('redis' => '6.0.0', 'gtk3' => TargetRuby::GTK)
   end
 
   it 'uses the real RubyGems resolver with transitive filters and the supplied inventory' do
@@ -132,7 +132,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
     end
 
     def table_source(requirements)
-      specs = [spec('gtk3', '4.3.9'), spec('terminal-table', '4.0.0', 'unicode-display_width' => requirements),
+      specs = [spec('gtk3', TargetRuby::GTK), spec('terminal-table', '4.0.0', 'unicode-display_width' => requirements),
                spec('unicode-display_width', '3.2.0')]
       set = Gem::Resolver::Set.new
       set.define_singleton_method(:find_all) do |request|
@@ -177,7 +177,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   end
 
   it 'records reviewed GTK build tooling separately from the shipped runtime closure' do
-    specs = [spec('gtk3', '4.3.9', 'pkg-config' => '>= 0'), spec('pkg-config', '1.0'),
+    specs = [spec('gtk3', TargetRuby::GTK, 'pkg-config' => '>= 0'), spec('pkg-config', '1.0'),
              spec('redis', '6.0.0', 'redis-client' => '>= 0'), spec('redis-client', '0.30.1', 'json' => '>= 3.0')]
     source = Gem::Resolver::Set.new
     source.define_singleton_method(:find_all) do |request|
@@ -195,7 +195,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
   # It asserts on the real x64 row: stubbing TargetPlatform.current to a demo
   # row would make RuntimeContract.validate! reject the x64 inventory fixture.
   it 'threads the selected platform into build-tooling classification and every root plan' do
-    specs = [spec('gtk3', '4.3.9', 'pkg-config' => '>= 0'), spec('pkg-config', '1.0'),
+    specs = [spec('gtk3', TargetRuby::GTK, 'pkg-config' => '>= 0'), spec('pkg-config', '1.0'),
              spec('redis', '6.0.0', 'redis-client' => '>= 0'), spec('redis-client', '0.30.1', 'json' => '>= 3.0')]
     source = Gem::Resolver::Set.new
     source.define_singleton_method(:find_all) do |request|
@@ -264,7 +264,7 @@ RSpec.describe Ruby4Lich5::RuntimeContract do
 
   it 'rejects an abbreviated candidate SHA' do
     expect do
-      described_class.new(source_directory: @source, commit: 'abc1234', inventory: inventory, registry: registry, gtk_version: '4.3.9')
+      described_class.new(source_directory: @source, commit: 'abc1234', inventory: inventory, registry: registry, gtk_version: TargetRuby::GTK)
     end.to raise_error(described_class::Error, /full commit SHA/)
   end
 
