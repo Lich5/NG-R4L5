@@ -9,6 +9,7 @@ require 'ruby4lich5/ruby_bundled_gems'
 require 'ruby4lich5/runtime_inventory'
 require 'ruby4lich5/resolution_lock'
 require_relative '../../vendor/lich5/recovery_unit_policy'
+require_relative '../support/target_ruby'
 
 RSpec.describe 'Pinned producer and consumer source pairing' do
   let(:root) { File.expand_path('../..', __dir__) }
@@ -24,7 +25,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
   let(:baseline) { { 'ruby_installer_version' => '4.0.0-1', 'archive_sha256' => '0' * 64, 'ruby_version' => '4.0.0', 'gems' => inventory.fetch('gems') } }
   let(:inventory) do
     gems = reader.locked_packages.select { |name, _| Ruby4Lich5::RubyBundledGems.bundled?(name) }
-    { 'ruby_version' => '4.0.9', 'ruby_abi' => '4.0', 'platform' => 'x64-mingw-ucrt', 'gems' => gems }
+    { 'ruby_version' => TargetRuby::VERSION, 'ruby_abi' => '4.0', 'platform' => 'x64-mingw-ucrt', 'gems' => gems }
   end
   let(:contract) do
     Ruby4Lich5::RuntimeContract.new(source_directory: @source, commit: identity.fetch('commit'), inventory: inventory, registry: registry, gtk_version: '4.3.9', baseline: baseline)
@@ -70,7 +71,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
       Ruby4Lich5::Classification.new(state: supplied.key?(name) ? :ruby_bundled : :pure, gem_name: name, gem_version: version, reason: 'offline pairing fixture')
     end
     closure = Ruby4Lich5::ContractPlanner.plan(contract, classifier: classifier, upstream: upstream)
-    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: '4.0.9-1', platform: 'x64-mingw-ucrt',
+    lock = Ruby4Lich5::ResolutionLock.new(ruby_installer_version: TargetRuby::INSTALLER, platform: 'x64-mingw-ucrt',
                                           requested_roots: contract.roots, closure: closure, registry_commit_sha: 'a' * 40,
                                           registry_content_digest: "sha256:#{'b' * 64}", contract: contract.data)
     restored = Ruby4Lich5::ResolutionLock.from_h(JSON.parse(JSON.generate(lock.to_h)))
@@ -92,7 +93,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
     bytes = JSON.generate(manifest)
     File.write(File.join(@output, 'manifest.json'), bytes)
     provenance = { 'runtime_contract_sha256' => Lich::RuntimeGemContract.digest(manifest.fetch('targets').first.fetch('contract')),
-                   'recovery_manifest_sha256' => Digest::SHA256.hexdigest(bytes), 'ruby_installer_version' => '4.0.9-1', 'installer_sha256' => 'f' * 64 }
+                   'recovery_manifest_sha256' => Digest::SHA256.hexdigest(bytes), 'ruby_installer_version' => TargetRuby::INSTALLER, 'installer_sha256' => 'f' * 64 }
     File.write(File.join(@output, 'provenance.json'), JSON.generate(provenance))
   end
 

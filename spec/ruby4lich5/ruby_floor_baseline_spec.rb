@@ -7,12 +7,14 @@ require 'ruby4lich5/ruby_floor_baseline'
 require 'ruby4lich5/runtime_contract'
 require 'ruby4lich5/known_native_gems'
 require 'ruby4lich5/ruby_inventory'
+require_relative '../support/target_ruby'
 
 RSpec.describe Ruby4Lich5::RubyFloorBaseline do
   let(:root) { File.expand_path('../..', __dir__) }
   let(:fixture) { File.join(root, 'spec/fixtures/lich5-contract/current') }
-  # The live x64 manifest's ruby_inventory: RubyInstaller 4.0.9-1, measured.
-  let(:measured) { JSON.parse(File.read(File.join(root, 'spec/fixtures/ruby-inventory/x64-mingw-ucrt-4.0.9-1.json'))) }
+  # The x64 ruby_inventory of the RubyInstaller in config/target-ruby.json,
+  # measured. A new target needs its capture checked in here.
+  let(:measured) { JSON.parse(File.read(File.join(root, "spec/fixtures/ruby-inventory/x64-mingw-ucrt-#{TargetRuby::INSTALLER}.json"))) }
   let(:baseline) { described_class.entry('x64-mingw-ucrt') }
 
   describe 'the reviewed baseline' do
@@ -28,7 +30,7 @@ RSpec.describe Ruby4Lich5::RubyFloorBaseline do
       expect(floors).to eq('openssl' => '4.0.0', 'resolv' => '0.7.0', 'zlib' => '3.2.2')
     end
 
-    it 'names the same gems as the measured 4.0.9-1 capture, each at or below it' do
+    it 'names the same gems as the measured target capture, each at or below it' do
       expect { described_class.verify_relation!(measured.merge('gems' => baseline.fetch('gems')), measured) }.not_to raise_error
     end
 
@@ -102,7 +104,7 @@ RSpec.describe Ruby4Lich5::RubyFloorBaseline do
   end
 
   # The real x64 inputs: the current contract fixture's sealed lich-5 files
-  # and the measured 4.0.9-1 capture. Publishing the floors moves only what
+  # and the measured target capture. Publishing the floors moves only what
   # is derived from the RubyInstaller inventory.
   describe 'the x64 contract built with the floors' do
     let(:target) { JSON.parse(File.read(Ruby4Lich5::RuntimeContract::TARGET)) }
@@ -120,7 +122,7 @@ RSpec.describe Ruby4Lich5::RubyFloorBaseline do
       expect(floored.keys.reject { |key| floored[key] == exact[key] }).to contain_exactly('ruby_inventory', 'bundled_comparison', 'windows_contract_sha256')
       expect(floored.fetch('measured_ruby_inventory')).to eq(measured)
       changed = floored.fetch('bundled_comparison').reject { |name, entry| exact.fetch('bundled_comparison')[name] == entry }
-      expect(changed.transform_values { |entry| entry.fetch('supplied') }).to eq('openssl' => '4.0.0', 'resolv' => '0.7.0', 'zlib' => '3.2.2')
+      expect(changed.transform_values { |entry| entry.fetch('supplied') }).to eq('json' => '2.18.0', 'openssl' => '4.0.0', 'resolv' => '0.7.0', 'zlib' => '3.2.2')
       expect(changed.keys.map { |name| floored.dig('bundled_comparison', name, 'locked') }).to eq(changed.keys.map { |name| exact.dig('bundled_comparison', name, 'locked') })
       expect(described_class.verify_contract!(floored)).to be(true)
     end
