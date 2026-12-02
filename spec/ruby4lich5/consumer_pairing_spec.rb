@@ -28,7 +28,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
     { 'ruby_version' => TargetRuby::VERSION, 'ruby_abi' => '4.0', 'platform' => 'x64-mingw-ucrt', 'gems' => gems }
   end
   let(:contract) do
-    Ruby4Lich5::RuntimeContract.new(source_directory: @source, commit: identity.fetch('commit'), inventory: inventory, registry: registry, gtk_version: '4.3.9', baseline: baseline)
+    Ruby4Lich5::RuntimeContract.new(source_directory: @source, commit: identity.fetch('commit'), inventory: inventory, registry: registry, gtk_version: TargetRuby::GTK, baseline: baseline)
   end
 
   around do |example|
@@ -56,7 +56,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
       end
     end
     specs.reject! { |spec| spec.name == 'gtk3' }
-    specs << Gem::Specification.new('gtk3', '4.3.9')
+    specs << Gem::Specification.new('gtk3', TargetRuby::GTK)
     set = Gem::Resolver::Set.new
     set.define_singleton_method(:find_all) do |request|
       specs.select { |spec| request.match?(spec) }.map { |spec| Gem::Resolver::InstalledSpecification.new(self, spec) }
@@ -192,7 +192,7 @@ RSpec.describe 'Pinned producer and consumer source pairing' do
     expect(error).to include('unsupported runtime contract')
     File.open(File.join(@source, 'lib/runtime_gem_contract.rb'), 'a') { |file| file.puts('# unreviewed reader bytes') }
     expect do
-      Ruby4Lich5::RuntimeContract.new(source_directory: @source, commit: identity.fetch('commit'), inventory: inventory, registry: registry, gtk_version: '4.3.9', baseline: baseline)
+      Ruby4Lich5::RuntimeContract.new(source_directory: @source, commit: identity.fetch('commit'), inventory: inventory, registry: registry, gtk_version: TargetRuby::GTK, baseline: baseline)
     end.to raise_error(Ruby4Lich5::RuntimeContract::Error, /reader differs/)
   end
 end
