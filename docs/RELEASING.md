@@ -85,10 +85,12 @@ its number is the run id. If it does not, find the id with
 - **Time.** Steps 4 to 8 open a window in which lich-5 CI fails (see step 10). Start step 4
   only when you can carry the release through publish.
 - **Manual writes take no lock.** The jobs that write the live manifest or an installer
-  release share the concurrency group `gem-manifest-promotion-x64-mingw-ucrt`: every
-  `promote-gem-candidate.yml` run (the group is workflow-level), the `draft_release` job of
-  `build-ruby4lich5-installer.yaml`, and the coordinator's `publish_latest` job in
-  `release-installer.yml`.
+  release share a per-platform concurrency group, `gem-manifest-promotion-<platform>`. Every
+  `promote-gem-candidate.yml` run joins its own platform's group (the group is
+  workflow-level and named from the `platform` input). The `draft_release` job of
+  `build-ruby4lich5-installer.yaml` and the coordinator's `publish_latest` job in
+  `release-installer.yml` join the x64 group, `gem-manifest-promotion-x64-mingw-ucrt`. So an
+  x64 promote and an aarch64 promote do not serialize each other.
   A `gh` command you type cannot join that group. Two steps here write by hand: a rollback
   restore after a failed promote (step 4) and the publish (step 8). Before either one, agree
   with the other administrators that nobody else is releasing. Then check that no run of
@@ -121,8 +123,9 @@ did this. aarch64 takes the same steps with `-f platform=aarch64-mingw-ucrt`, an
 - **Step 2:** inspect each candidate; pass `-f platform=aarch64-mingw-ucrt` for aarch64.
 - **Step 3:** x64 only (the workflow has no `platform` input).
 - **Step 4:** promote only once both candidates have passed inspect. Then promote x64,
-  wait for that run to finish (all promote runs share one concurrency group), and promote
-  aarch64 with its own three hashes. Recheck the "Manual writes take no lock" query before
+  wait for that run to finish, then promote aarch64 with its own three hashes. Waiting is up
+  to you: each platform has its own concurrency group, so nothing else serializes them, and
+  an aarch64 promote dispatched early runs alongside the x64 one. Recheck the "Manual writes take no lock" query before
   each one. If the aarch64 build fails, x64 is then not left live on its own.
 - **Steps 5 to 8:** x64 only. The installer builds only x64 (#70), and lich-5 CI reads only
   the x64 manifest.
@@ -664,8 +667,13 @@ upload. To include those, start the range earlier; the contract-job check still 
   installer predecessor", and the query prints nothing.
 - **When the release shipped a lich-5 lockfile change** (see
   [Before you start](#before-you-start)): main's contract job fails until that PR merges,
-  because main still has the old lock. Every other lich-5 PR fails it too until it re-runs
-  after the merge. Re-run the lockfile PR's contract job first. Re-running that one job
+  because main still has the old lock. Every other lich-5 PR fails it too until it gets a
+  new run on a merge commit that includes the new lock: a push, "Update branch", or close
+  and reopen. Re-running an old run is not enough, because a re-run keeps the run's original
+  `GITHUB_SHA`, and for a pull request that is the merge commit built before the lock
+  changed; the contract job's plain checkout then reads the old lock. The lockfile PR's own
+  re-run is fine, because its lock is the one the new manifest was built from. Re-run the
+  lockfile PR's contract job first. Re-running that one job
   also re-runs `ci-gate`, which depends on it. Once it passes, merge the PR; main's run for
   the merge commit then passes.
 - **On failure:** if main still fails after the publish, compare the error with steps 4 and
