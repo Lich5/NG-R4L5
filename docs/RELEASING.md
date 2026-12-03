@@ -58,14 +58,18 @@ its number is the run id. If it does not, find the id with
   (`Ruby4Lich5::RuntimeContract`). Use the vendored pin:
   `git show origin/main:vendor/lich5/contract-source.json | jq -r .commit`. Record it as
   `LICH5`.
-  - **A lich-5 lockfile change that moves a gem Windows recovery serves** ships by pinning
-    to the head commit of the lich-5 PR that makes it, before that PR merges: the PR's
-    "Windows recovery and installer contract" check can only pass once a manifest built from
-    its lock is live. Re-pin as #103 did for elanthia-online/lich-5#2521. Ask that nobody push
+  - **A lich-5 lockfile change that alters the accepted x64 Windows contract** ships by
+    pinning to the head commit of the lich-5 PR that makes it, before that PR merges: the
+    PR's "Windows recovery and installer contract" check can only pass once a manifest built
+    from its lock is live. Re-pin as #103 did for elanthia-online/lich-5#2521. Ask that nobody push
     to the PR until it merges after step 8 (see step 10). The check compares the lock's
-    Windows projection (`windows_contract_sha256`) and the versions of the packages recovery
-    serves, not the raw lock, so a development-only lock change passes against the current
-    release as it is, and a squash merge that keeps the projection stays accepted.
+    Windows projection (`windows_contract_sha256`), not the raw lock. The projection holds
+    the locked versions of the gems recovery serves and of the RubyInstaller-supplied gems
+    (json, openssl, zlib and others), so a lone `json` bump alters it. A development-only
+    lock change leaves it unchanged and passes against the current release as it is, and a
+    squash merge that keeps the projection stays accepted. To tell which case a lich-5 PR is,
+    when no release is in flight: it needs this procedure exactly when its contract job fails
+    with "served runtime contract does not match this Windows projection".
 - **Accepted candidate to reuse (optional).** Reuse needs the candidate whose manifest is
   live now; any other tag fails with "Reuse requires the currently accepted candidate."
   Latest's `installer-provenance.json` names it in `gem_candidate_tag`, if Latest was built
@@ -629,7 +633,7 @@ lich-5's CI job "Windows recovery and installer contract" runs
 `.github/scripts/check_r4l5_contract.rb`, and `ci-gate` requires it. The check compares the
 Latest installer's provenance with the live manifest. From step 4 until step 8, the two
 disagree, so lich-5 CI runs started in that window fail. If the release shipped a lich-5
-lockfile change that moved a gem Windows recovery serves, skip to its bullet below:
+lockfile change that altered the accepted x64 Windows contract, skip to its bullet below:
 re-running old runs can't clear that case. Otherwise,
 once Latest is published, re-run main's contract job:
 
@@ -680,8 +684,8 @@ upload. To include those, start the range earlier; the contract-job check still 
 
 - **Pass:** main's log reads "R4L5 contract accepted: <n> locked Windows packages; matching
   installer predecessor", and the query prints nothing.
-- **When the release shipped a lich-5 lockfile change that moved a gem Windows recovery
-  serves** (see
+- **When the release shipped a lich-5 lockfile change that altered the accepted x64
+  Windows contract** (see
   [Before you start](#before-you-start)): main's contract job fails until that PR merges,
   because main still has the old lock. Every other lich-5 PR fails it too until it gets a
   new run on a merge commit that includes the new lock: a push, "Update branch", or close
