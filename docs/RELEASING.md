@@ -138,8 +138,9 @@ gh workflow run ruby4-bundled-gems-suite.yml --repo $R --ref main \
   -f publish=true -f lich5-commit=$LICH5 -f accepted-candidate-tag=$ACCEPTED
 ```
 
-A dispatch for `aarch64-mingw-ucrt` adds `-f platform=aarch64-mingw-ucrt`; see
-[Both platforms](#both-platforms).
+A dispatch for `aarch64-mingw-ucrt` adds `-f platform=aarch64-mingw-ucrt` and leaves out
+`accepted-candidate-tag`: the lookup in [Before you start](#before-you-start) gives the x64
+candidate, which an aarch64 build refuses. See [Both platforms](#both-platforms).
 
 Omit `-f accepted-candidate-tag=...` for a full build. A full build is required whenever
 `config/target-ruby.json`'s `ruby_installer_version` differs from the accepted candidate's,
@@ -182,7 +183,7 @@ gh workflow run promote-gem-candidate.yml --repo $R --ref main \
   package is a platform gem, whose filename ends in `-x64-mingw-ucrt.gem` (or
   `-aarch64-mingw-ucrt.gem` in an aarch64 plan). Today these are
   exactly the gems the reviewed registry (`config/curated-gems.json`) classifies as
-  `native_pass_through` or `native_self_contained`. Any `native` line, `added` or
+  `native_pass_through` or `native_self_contained`. For x64, any `native` line, `added` or
   `removed`, means step 3 is required:
 
   ```sh
@@ -202,7 +203,7 @@ gh workflow run promote-gem-candidate.yml --repo $R --ref main \
 
 ### 3. Older-RubyInstaller load check
 
-Run this check if step 2 lists any `native` line, added or removed, or if the Ruby floors
+For x64, run this check if step 2 lists any `native` line, added or removed, or if the Ruby floors
 changed ([`RUBY-FLOORS.md`](RUBY-FLOORS.md)). A removal counts too: whatever replaces the
 removed extension, or does without it, must still load on the older Ruby. The native
 packages today are the ten platform gems of `gtk3-runtime` (every member but `red-colors`),
@@ -242,7 +243,14 @@ every unit (`.github/scripts/lich_startup_probe.rb`).
 
 ### 4. Promote
 
-Use the exact three hashes recorded in step 2:
+Use the exact three hashes recorded in step 2. Set `P` to the platform you are promoting
+(`x64-mingw-ucrt` or `aarch64-mingw-ucrt`, as in step 9); an aarch64 dispatch adds
+`-f platform=aarch64-mingw-ucrt`. Every readback and manual restore below uses that
+platform's live release:
+
+```sh
+LIVE_TAG="R4L5-gem-bundle-$P"
+```
 
 ```sh
 gh workflow run promote-gem-candidate.yml --repo $R --ref main \
@@ -264,12 +272,13 @@ waits for `r4l5-recovery-promotion`.
   it without the `sha256:` prefix):
 
   ```sh
-  gh release view R4L5-gem-bundle-x64-mingw-ucrt --repo $R --json assets \
+  gh release view "$LIVE_TAG" --repo $R --json assets \
     --jq '.assets[] | select(.name == "R4L5-gem-manifest.json") | .digest'
-  curl -fsSL https://github.com/$R/releases/download/R4L5-gem-bundle-x64-mingw-ucrt/R4L5-gem-manifest.json | sha256sum
+  curl -fsSL "https://github.com/$R/releases/download/$LIVE_TAG/R4L5-gem-manifest.json" | sha256sum
   ```
 
-  The release's `R4L5-gem-bundle-x64-mingw-ucrt.zip` asset is unchanged. Promotion uploads
+  On x64, the release's `R4L5-gem-bundle-x64-mingw-ucrt.zip` asset is unchanged (the
+  aarch64 release holds only the manifest). Promotion uploads
   only the manifest.
 - **On failure:** **never re-run the failed run or any of its jobs.** The ordinary path has no
   run-attempt guard (only genesis checks the attempt), so nothing in the code stops a re-run
@@ -292,12 +301,14 @@ waits for `r4l5-recovery-promotion`.
     1. Take sole ownership of the write as in [Before you start](#before-you-start)
        ("Manual writes take no lock").
     2. Download the run's `gem-promotion-result` artifact. From its `promotion-plan.json`,
-       record `rollback_sha256`, `candidate_sha256` and `live_sha256`. Check that
-       `rollback/R4L5-gem-manifest.json` hashes to `rollback_sha256`; if not, stop.
+       check that its `candidate_tag` starts with `R4L5-gem-bundle-$P-candidate-` (the plan's
+       `platform` field is null), then record `rollback_sha256`, `candidate_sha256` and
+       `live_sha256`. Check that `rollback/R4L5-gem-manifest.json` hashes to
+       `rollback_sha256`; if not, stop.
 
        ```sh
        gh run download $PROMOTE_RUN --repo $R -n gem-promotion-result -D result-$PROMOTE_RUN
-       jq '{rollback_sha256, candidate_sha256, live_sha256}' result-$PROMOTE_RUN/promotion-plan.json
+       jq '{candidate_tag, rollback_sha256, candidate_sha256, live_sha256}' result-$PROMOTE_RUN/promotion-plan.json
        sha256sum result-$PROMOTE_RUN/rollback/R4L5-gem-manifest.json
        ```
 
@@ -305,7 +316,7 @@ waits for `r4l5-recovery-promotion`.
        a missing asset:
 
        ```sh
-       live=$(gh api "repos/$R/releases/tags/R4L5-gem-bundle-x64-mingw-ucrt" \
+       live=$(gh api "repos/$R/releases/tags/$LIVE_TAG" \
          --jq '[.assets[] | select(.name == "R4L5-gem-manifest.json")] |
            if length == 0 then "absent"
            elif length == 1 and (.[0].digest | type) == "string" then .[0].digest
@@ -322,7 +333,7 @@ waits for `r4l5-recovery-promotion`.
          commands above:
 
          ```sh
-         gh release upload R4L5-gem-bundle-x64-mingw-ucrt \
+         gh release upload "$LIVE_TAG" \
            result-$PROMOTE_RUN/rollback/R4L5-gem-manifest.json --repo $R --clobber
          ```
 
@@ -615,8 +626,9 @@ bundle exec rspec
 lich-5's CI job "Windows recovery and installer contract" runs
 `.github/scripts/check_r4l5_contract.rb`, and `ci-gate` requires it. The check compares the
 Latest installer's provenance with the live manifest. From step 4 until step 8, the two
-disagree, so lich-5 CI runs started in that window fail. Once Latest is published, re-run
-main's contract job:
+disagree, so lich-5 CI runs started in that window fail. If the release shipped a lich-5
+lockfile change, skip to its bullet below: re-running old runs can't clear that case. Otherwise,
+once Latest is published, re-run main's contract job:
 
 ```sh
 L=elanthia-online/lich-5
@@ -672,10 +684,12 @@ upload. To include those, start the range earlier; the contract-job check still 
   and reopen. Re-running an old run is not enough, because a re-run keeps the run's original
   `GITHUB_SHA`, and for a pull request that is the merge commit built before the lock
   changed; the contract job's plain checkout then reads the old lock. The lockfile PR's own
-  re-run is fine, because its lock is the one the new manifest was built from. Re-run the
-  lockfile PR's contract job first. Re-running that one job
-  also re-runs `ci-gate`, which depends on it. Once it passes, merge the PR; main's run for
-  the merge commit then passes.
+  re-run is fine, because its lock is the one the new manifest was built from. So: re-run
+  the lockfile PR's contract job (that also re-runs `ci-gate`, which depends on it), merge
+  the PR once it passes, and check main's run for the merge commit. Then, for each PR whose
+  contract job failed from the step 4 dispatch until that merge and that is still open,
+  check the contract job on its new run. Close out when main and those new runs pass; the
+  window query above won't clear, because the failed runs keep their ids.
 - **On failure:** if main still fails after the publish, compare the error with steps 4 and
   8. The live manifest and Latest's `installer-provenance.json`
   (`recovery_manifest_sha256`) must agree.
@@ -767,7 +781,7 @@ apply, and no lich-5 CI window opens.
   (`lib/ruby4lich5/published_startup_releases.rb`).
 - An ordinary promote binds no environment and waits for no approval (verified on run
   44227967048).
-- If the manifest change adds, removes or changes any native package (any `native` line in
+- If an x64 manifest change adds, removes or changes any native package (any `native` line in
   step 2), or the Ruby floors, run the older-Ruby check (step 3) before promote.
 - Re-run the version proposal after promote, not before (step 5).
 - `gh run watch` can exit non-zero while the run is still going (it did on an API error during
@@ -784,7 +798,8 @@ apply, and no lich-5 CI window opens.
 - [ ] **Manifest sync PR** opened and green (step 9).
 - [ ] **lich-5 CI:** main's contract job re-run and reading "R4L5 contract accepted". The
       step 10 query over the promote-to-publish window, run again after the last re-run,
-      prints nothing.
+      prints nothing. For a lockfile release instead: main's run after the lockfile PR
+      merges, and each affected open PR's new run, pass (step 10).
 - [ ] **Issue updates:** post a release record on the tracking issue (#62 so far). Use the
       table in the two earlier records: factory, inspect, older-Ruby check, promote,
       installer, acceptance, publish and the lich-5 contract check, each with its run id and
