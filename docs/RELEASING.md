@@ -69,7 +69,9 @@ its number is the run id. If it does not, find the id with
     lock change leaves it unchanged and passes against the current release as it is, and a
     squash merge that keeps the projection stays accepted. To tell which case a lich-5 PR is,
     when no release is in flight: it needs this procedure exactly when its contract job fails
-    with "served runtime contract does not match this Windows projection".
+    with "served runtime contract does not match this Windows projection" on a fresh run
+    against current main. A PR result from before the last release can show that error for a
+    development-only change; refresh its run first (step 10 says how).
 - **Accepted candidate to reuse (optional).** Reuse needs the candidate whose manifest is
   live now; any other tag fails with "Reuse requires the currently accepted candidate."
   Latest's `installer-provenance.json` names it in `gem_candidate_tag`, if Latest was built
