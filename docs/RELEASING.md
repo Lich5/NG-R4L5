@@ -58,12 +58,14 @@ its number is the run id. If it does not, find the id with
   (`Ruby4Lich5::RuntimeContract`). Use the vendored pin:
   `git show origin/main:vendor/lich5/contract-source.json | jq -r .commit`. Record it as
   `LICH5`.
-  - **A lich-5 lockfile change** ships by pinning to the head commit of the lich-5 PR that
-    makes it, before that PR merges: the PR's "Windows recovery and installer contract" check
-    can only pass once a manifest built from its lock is live. Re-pin as #103 did for
-    elanthia-online/lich-5#2521. Ask that nobody push to the PR until it merges after step 8
-    (see step 10). The check compares the lockfile's content, so a squash merge stays
-    accepted.
+  - **A lich-5 lockfile change that moves a gem Windows recovery serves** ships by pinning
+    to the head commit of the lich-5 PR that makes it, before that PR merges: the PR's
+    "Windows recovery and installer contract" check can only pass once a manifest built from
+    its lock is live. Re-pin as #103 did for elanthia-online/lich-5#2521. Ask that nobody push
+    to the PR until it merges after step 8 (see step 10). The check compares the lock's
+    Windows projection (`windows_contract_sha256`) and the versions of the packages recovery
+    serves, not the raw lock, so a development-only lock change passes against the current
+    release as it is, and a squash merge that keeps the projection stays accepted.
 - **Accepted candidate to reuse (optional).** Reuse needs the candidate whose manifest is
   live now; any other tag fails with "Reuse requires the currently accepted candidate."
   Latest's `installer-provenance.json` names it in `gem_candidate_tag`, if Latest was built
@@ -266,7 +268,7 @@ binds no environment and waits for no approval; run 44227967048 confirmed this. 
 waits for `r4l5-recovery-promotion`.
 
 - **Record:** the promote run id as `PROMOTE_RUN`, and the time you dispatched it in UTC
-  (step 10 needs it). The new live digest equals `candidate_sha256`.
+  (step 10 uses the x64 dispatch time). The new live digest equals `candidate_sha256`.
 - **Pass:** the run succeeds, and the summary says "Promotion verified through the consumer
   URL". Confirm independently that both of these print `candidate_sha256` (`sha256sum` prints
   it without the `sha256:` prefix):
@@ -627,7 +629,8 @@ lich-5's CI job "Windows recovery and installer contract" runs
 `.github/scripts/check_r4l5_contract.rb`, and `ci-gate` requires it. The check compares the
 Latest installer's provenance with the live manifest. From step 4 until step 8, the two
 disagree, so lich-5 CI runs started in that window fail. If the release shipped a lich-5
-lockfile change, skip to its bullet below: re-running old runs can't clear that case. Otherwise,
+lockfile change that moved a gem Windows recovery serves, skip to its bullet below:
+re-running old runs can't clear that case. Otherwise,
 once Latest is published, re-run main's contract job:
 
 ```sh
@@ -639,7 +642,7 @@ gh run rerun <main run id> --repo $L --job <job id>
 gh run view <main run id> --repo $L --log | grep "R4L5 contract accepted"
 ```
 
-Then check every PR run created between the two recorded times, the step 4 dispatch and
+Then check every PR run created between the two recorded times, the x64 step 4 dispatch and
 the step 8 publish (UTC, for example `2026-11-18T02:10:00Z`). The query pages through all
 runs in the window, whatever their overall state, and judges each by its contract job
 alone (the latest attempt), so runs that failed for other reasons are left alone. It prints
@@ -651,7 +654,7 @@ between the two reads. A failed API read prints `error`
 rather than nothing, so it cannot pass for a clean window:
 
 ```sh
-runs=$(gh api --paginate "repos/$L/actions/workflows/ci.yml/runs?event=pull_request&created=<step 4 time>..<step 8 time>&per_page=100" \
+runs=$(gh api --paginate "repos/$L/actions/workflows/ci.yml/runs?event=pull_request&created=<x64 step 4 time>..<step 8 time>&per_page=100" \
   --jq '.workflow_runs[] | "\(.id) \(.status)"') || echo "error listing runs"
 printf '%s\n' "$runs" | while read -r id status; do
   [ -n "$id" ] || continue
@@ -677,7 +680,8 @@ upload. To include those, start the range earlier; the contract-job check still 
 
 - **Pass:** main's log reads "R4L5 contract accepted: <n> locked Windows packages; matching
   installer predecessor", and the query prints nothing.
-- **When the release shipped a lich-5 lockfile change** (see
+- **When the release shipped a lich-5 lockfile change that moved a gem Windows recovery
+  serves** (see
   [Before you start](#before-you-start)): main's contract job fails until that PR merges,
   because main still has the old lock. Every other lich-5 PR fails it too until it gets a
   new run on a merge commit that includes the new lock: a push, "Update branch", or close
@@ -687,9 +691,11 @@ upload. To include those, start the range earlier; the contract-job check still 
   re-run is fine, because its lock is the one the new manifest was built from. So: re-run
   the lockfile PR's contract job (that also re-runs `ci-gate`, which depends on it), merge
   the PR once it passes, and check main's run for the merge commit. Then, for each PR whose
-  contract job failed from the step 4 dispatch until that merge and that is still open,
-  check the contract job on its new run. Close out when main and those new runs pass; the
-  window query above won't clear, because the failed runs keep their ids.
+  contract job failed from the x64 step 4 dispatch until that merge and that is still open,
+  check the contract job on its new run. Before closing out, check each affected open PR's
+  current contract result, so a run that started before the merge and finished after it
+  isn't missed. Close out when main and those results pass; the window query above won't
+  clear, because the failed runs keep their ids.
 - **On failure:** if main still fails after the publish, compare the error with steps 4 and
   8. The live manifest and Latest's `installer-provenance.json`
   (`recovery_manifest_sha256`) must agree.
@@ -798,8 +804,9 @@ apply, and no lich-5 CI window opens.
 - [ ] **Manifest sync PR** opened and green (step 9).
 - [ ] **lich-5 CI:** main's contract job re-run and reading "R4L5 contract accepted". The
       step 10 query over the promote-to-publish window, run again after the last re-run,
-      prints nothing. For a lockfile release instead: main's run after the lockfile PR
-      merges, and each affected open PR's new run, pass (step 10).
+      prints nothing. For a release that shipped such a lockfile change instead: main's run
+      after the lockfile PR merges, and each affected open PR's current contract result,
+      pass (step 10).
 - [ ] **Issue updates:** post a release record on the tracking issue (#62 so far). Use the
       table in the two earlier records: factory, inspect, older-Ruby check, promote,
       installer, acceptance, publish and the lich-5 contract check, each with its run id and
