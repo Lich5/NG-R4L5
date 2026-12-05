@@ -14,8 +14,8 @@ build or modify gems yourself.
 
 Supported platforms today:
 
-- **Windows 10 or 11, x64:** `Ruby4Lich5.exe`. On Windows on ARM it runs under x64
-  emulation.
+- **Windows 11:** `Ruby4Lich5.exe`. It installs an x64 Ruby, which runs natively on x64 PCs
+  and under x64 emulation on Windows 11 on ARM. Older Windows versions aren't supported.
 
 Support for more platforms and architectures is planned; see the
 [Roadmap](https://github.com/elanthia-online/Ruby4Lich5/wiki/Roadmap).
