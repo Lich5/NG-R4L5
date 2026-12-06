@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+      - "ng/**"
     paths:
       - "**/*.rb"
   pull_request:
